@@ -146,6 +146,23 @@
            reduced-quality notice. */
         .settings-btn { position: fixed; bottom: 18px; right: 16px; z-index: 5; font: inherit; font-size: 12px; letter-spacing: 0.06em; color: #cfe0f5; background: rgba(10, 14, 22, 0.55); border: 1px solid rgba(127, 209, 255, 0.18); border-radius: 999px; padding: 7px 18px; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.15s ease, border-color 0.15s ease; }
         .settings-btn:hover { background: rgba(20, 30, 48, 0.75); border-color: rgba(127, 209, 255, 0.45); }
+        /* Bottom right, side by side: Fullscreen (the kit wires it, and hides
+           it where the page cannot go fullscreen) and Settings. */
+        .corner-btns { position: fixed; bottom: 18px; right: 16px; z-index: 5; display: flex; gap: 8px; }
+        .corner-btns > button { position: static; }
+        /* The bottom pills' look, square around an icon. The kit sets
+           aria-pressed while fullscreen: brackets out to enter, in to leave. */
+        .fullscreen-btn { display: inline-flex; align-items: center; font: inherit; color: #cfe0f5; background: rgba(10, 14, 22, 0.55); border: 1px solid rgba(127, 209, 255, 0.18); border-radius: 999px; padding: 7px 11px; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.15s ease, border-color 0.15s ease; }
+        .fullscreen-btn:hover { background: rgba(20, 30, 48, 0.75); border-color: rgba(127, 209, 255, 0.45); }
+        .fullscreen-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        .fullscreen-btn[aria-pressed="true"] .fs-enter, .fullscreen-btn:not([aria-pressed="true"]) .fs-leave { display: none; }
+        /* Fullscreen is where the GPU should go to the scene: a backdrop-filter
+           over the live canvas re-reads it every frame, so the frosted pills
+           and panel turn plain there (the kit makes the whole page fullscreen,
+           so :root is the fullscreen element). The panel gets more opacity to
+           stay readable without the blur. */
+        :root:fullscreen .stats, :root:fullscreen .stats-btn, :root:fullscreen .settings-btn, :root:fullscreen .fullscreen-btn, :root:fullscreen .about-btn { backdrop-filter: none; }
+        :root:fullscreen .stats { background: rgba(10, 14, 22, 0.94); }
         .settings-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(4, 6, 10, 0.6); backdrop-filter: blur(3px); }
         .settings-modal { position: relative; width: min(360px, 86vw); margin: 20px; padding: 22px 26px; color: #cfe0f5; font-family: system-ui, sans-serif; background: rgba(13, 18, 28, 0.96); border: 1px solid rgba(127, 209, 255, 0.22); border-radius: 12px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5); }
         .settings-modal h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: 0.05em; color: #e8edf7; text-align: center; }

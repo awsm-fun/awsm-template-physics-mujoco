@@ -34,8 +34,9 @@ use futures_signals::signal::Mutable;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::js_sys;
-use web_sys::{HtmlCanvasElement, MessageEvent, Worker, WorkerOptions, WorkerType};
+use web_sys::{HtmlCanvasElement, HtmlElement, MessageEvent, Worker, WorkerOptions, WorkerType};
 
+use awsm_renderer_settings::fullscreen::{self, FullscreenHooks};
 use awsm_renderer_settings::{
     probe_gpu, AaDefaults, AaMode, SettingsConfig, SettingsHooks, SettingsOptions, SettingsPanel,
     SettingsStore, SettingsToWorker, SettingsUi,
@@ -69,7 +70,7 @@ pub fn start() -> Result<(), JsValue> {
         }))
         .child(html!("div", {
             .class("hud")
-            .text("physics-mujoco — awsm-renderer scene + MuJoCo wasm sim\ndrag: orbit · wheel: zoom\n")
+            .text("physics-mujoco — awsm-renderer scene + MuJoCo wasm sim\ndrag: orbit · wheel: zoom · F: fullscreen\n")
             .child(html!("span", {
                 .text_signal(status.signal_cloned())
             }))
@@ -163,12 +164,18 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     ));
     about.install();
 
-    // The Settings button (bottom right) and its modal (awsm-renderer-settings).
+    // Bottom right: the Fullscreen button, then Settings and its modal
+    // (awsm-renderer-settings).
+    let corner = document.create_element("div")?;
+    corner.set_class_name("corner-btns");
+    let fullscreen = fullscreen_button()?;
+    corner.append_child(&fullscreen)?;
     let settings_button = document.create_element("button")?;
     settings_button.set_class_name("settings-btn");
     settings_button.set_attribute("type", "button")?;
     settings_button.set_text_content(Some("Settings"));
-    body.append_child(&settings_button)?;
+    corner.append_child(&settings_button)?;
+    body.append_child(&corner)?;
     let settings_root = document.create_element("div")?;
     body.append_child(&settings_root)?;
     // A software GPU starts at a lower resolution and without anti-aliasing,
@@ -701,3 +708,32 @@ fn app_base(window: &web_sys::Window) -> String {
     };
     format!("{origin}{dir}")
 }
+
+/// The bottom-right Fullscreen button, beside Settings. The kit
+/// (`awsm_renderer_settings::fullscreen`) makes it (and F) toggle the
+/// browser's real fullscreen of the whole page, keeps its `aria-pressed` in
+/// step (index.html swaps the icon on it) and hides it where the page cannot
+/// go fullscreen. The canvas follows the screen through the settings' canvas
+/// observer.
+fn fullscreen_button() -> Result<HtmlElement, JsValue> {
+    let document = web_sys::window()
+        .and_then(|window| window.document())
+        .ok_or_else(|| JsValue::from_str("no document"))?;
+    let button: HtmlElement = document
+        .create_element("button")?
+        .dyn_into()
+        .map_err(JsValue::from)?;
+    button.set_class_name("fullscreen-btn");
+    button.set_attribute("type", "button")?;
+    button.set_attribute("aria-label", "Fullscreen")?;
+    button.set_attribute("title", "Fullscreen (F)")?;
+    button.set_inner_html(FULLSCREEN_ICONS);
+    fullscreen::install(Some(&button), FullscreenHooks::default());
+    Ok(button)
+}
+
+/// Brackets out (enter) and in (leave); index.html shows one by `aria-pressed`.
+const FULLSCREEN_ICONS: &str = concat!(
+    r#"<svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>"#,
+    r#"<svg class="fs-leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg>"#,
+);

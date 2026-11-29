@@ -221,6 +221,7 @@ fn about_tab() -> Vec<Dom> {
             .class("about-keys")
             .child(key_row(vec![html!("span", { .text("Drag") })], "orbit the camera"))
             .child(key_row(vec![html!("span", { .text("Wheel") })], "zoom"))
+            .child(key_row(vec![html!("span", { .text("F") })], "fullscreen (Esc leaves it)"))
             .child(key_row(vec![code("?scene=flag")], "a cloth flag waving in the wind instead"))
             .child(key_row(
                 vec![code("?contacts"), text(" "), code("?joints"), text(" "), code("?inertia")],
