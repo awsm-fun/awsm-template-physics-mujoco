@@ -136,7 +136,9 @@
         #loading .orb { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #ffffff 0%, #b8c4d6 18%, #2a3242 70%, #0b0d12 100%); box-shadow: 0 0 24px rgba(127, 209, 255, 0.35); animation: loading-bounce 1.1s cubic-bezier(0.28, 0, 0.55, 1) infinite alternate; }
         @keyframes loading-bounce { from { transform: translateY(-16px) scale(1); } to { transform: translateY(10px) scale(0.94, 1.06); } }
         #loading-log { width: min(620px, 86vw); height: 200px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.6; color: #7f8ba1; mask-image: linear-gradient(to bottom, transparent 0%, black 35%); }
-        #loading-log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* flex-shrink: 0: a full log drops its oldest lines off the top; shrinking
+           would squeeze every line shorter than its text. */
+        #loading-log div { flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #loading-log div:last-child { color: #b9e3ff; }
         /* ── Settings button + modal (awsm-renderer-settings' SettingsPanel,
            mounted from src/main_thread.rs) ────────────────────────────────
@@ -172,6 +174,14 @@
         .settings-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: #b9c6dd; }
         .settings-row .res-slider { width: 150px; accent-color: #7fd1ff; cursor: pointer; }
         .settings-select { font: inherit; font-size: 12.5px; color: #e8edf7; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.35); border-radius: 6px; padding: 4px 8px; cursor: pointer; accent-color: #7fd1ff; }
+        /* The Auto button beside the slider (awsm-renderer-kit 0.1.5): lit
+           (aria-pressed) while the resolution is automatic; after a slider
+           drag, a press goes back to it. */
+        .settings-auto { margin-left: auto; font: inherit; font-size: 11.5px; color: #8fa3c4; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.2); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+        .settings-auto:hover { color: #e8edf7; border-color: #7fd1ff; }
+        .settings-auto[aria-pressed="true"] { color: #7fd1ff; border-color: rgba(127, 209, 255, 0.6); background: rgba(127, 209, 255, 0.12); cursor: default; }
+        .settings-row .settings-label { white-space: nowrap; }
+        .settings-row .res-slider { flex: 0 1 150px; min-width: 90px; }
         .settings-hint { margin: 16px 0 0; font-size: 11.5px; line-height: 1.5; color: #8fa3c4; }
         /* The overlays' body text, and the notice's OK button. */
         .notice-text { margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: #b9c6dd; }
