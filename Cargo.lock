@@ -104,9 +104,9 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "awsm-renderer"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5695b05179542ac6163d681cab63ff266e08062fbf3df51e8a4b1f11a351186"
+checksum = "9f277e3cb92e4f7251da4fbd56143dde84aa7d064cb489912420e210b0c3b88a"
 dependencies = [
  "anyhow",
  "askama",
@@ -132,9 +132,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-codec-basis"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13374377a7eac4f7ecc4ccd9778b0ba10eaf4571ccad43b521c29366f3eb3048"
+checksum = "0c8c09531581b5b471e99fdf87a5e83c7df5d1bf424ac6673866cac3a0069f9c"
 dependencies = [
  "futures",
  "js-sys",
@@ -147,9 +147,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-codec-meshopt"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "313845beed218b0e0d7c854dde0b3c3c47c16d66501b9e9d75a0d1e07dd0f271"
+checksum = "f9a8fc9e15d444bea0b5be7ac89c33f9a761c8dfa839fc01cd225cbf96da7605"
 dependencies = [
  "meshopt",
  "thiserror 2.0.19",
@@ -157,9 +157,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-core"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "25e47f739c9fa96a669df0e0367f8e606ad0ccf2b572a50d718972bc295d9c95"
+checksum = "469c9b3e4d0c10468966af6d0ce0cb2b9211ce89bb2d79744a1c655b7ab7ffe9"
 dependencies = [
  "anyhow",
  "bcdec_rs",
@@ -180,27 +180,27 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-curves"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed69feb4ef37cbb40ee7af034a242682f6956a1a4c038dea4eba919b711da742"
+checksum = "1e4813b0f33b494cc94c36f15208ae1a0ed84b41668cb404869894a40a21e884"
 dependencies = [
  "glam 0.32.1",
 ]
 
 [[package]]
 name = "awsm-renderer-geometry"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99b9e525313f059df5677ace3f3951dc526f4011241a0fbc0f021d560b4ecbc3"
+checksum = "0e7b2b98b8b73d18953d28a92fe1e23e8ddd4d1c154ce13b0572803f3cec5630"
 dependencies = [
  "glam 0.32.1",
 ]
 
 [[package]]
 name = "awsm-renderer-glb-export"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac8b2cb043adb7f1defdb1b8cdfc29970241833b52d15f413e3c440b41649e3e"
+checksum = "8282c54cad469abc091855e46e26a6e2f9820d81c53e4368587f328c317514a5"
 dependencies = [
  "anyhow",
  "awsm-renderer-codec-meshopt",
@@ -214,9 +214,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-gltf"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c655eb22c76b239fffe09056fd64834e23b2aeea75d8facc50ff71caa092f9c"
+checksum = "4f23add99e9d55cda2ebff3223a97a6f20907f1d0f91c32b290729c9c5c9a806"
 dependencies = [
  "anyhow",
  "awsm-renderer",
@@ -245,8 +245,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-kit-web"
-version = "0.1.5"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.5#bfec9d3400bbc7cf70c6304966765a82bfb275e6"
+version = "0.1.8"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.8#3a8c0c39db1d0d1515a1838fdeccefeceda1b052"
 dependencies = [
  "js-sys",
  "serde",
@@ -257,9 +257,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-lod-bake"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f4397c6c7e6ad496897192464a0474ec48889213c5c20f94f277c992d940ff8"
+checksum = "c4870278f5bdbb49a4af5988c5b72fff702454f6917dae7bbd122427e1f75ae2"
 dependencies = [
  "glam 0.32.1",
  "serde",
@@ -267,9 +267,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-materials"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3be4ae2fc58a4abdbe4b1d6bc21ba7095429db35f418e05970e3098d9f1fcdca"
+checksum = "16afb859a3ae4f840eb66b0f17f15a797ad949c658b877794b6301f3dc2b6c0a"
 dependencies = [
  "awsm-renderer-core",
  "thiserror 2.0.19",
@@ -278,9 +278,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-meshgen"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa75e4dc664baf624530dc4f77701ebc3b8f738d750670d1a9d0da8fbf9cb0b9"
+checksum = "69c3b2b08d094df6c91227b9f5b2c1c33adbaa6a68593b4b3c1ae9d971218c8b"
 dependencies = [
  "awsm-renderer-scene",
  "glam 0.32.1",
@@ -288,18 +288,18 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-mujoco-format"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f70a064b2cb6e8d603f977220bd781cb76107808c0e9dc95939065db2c833c99"
+checksum = "eae94d29fb543142880cc81867fe2c8fdad8ebb98a9cbc991909a4730693af29"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "awsm-renderer-particles"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e50a44157b5aabf5145e22ddd96c8ce5c319179933259a0abe9c7f3df51125a"
+checksum = "3acc453f141c20e2b853c9fdc215e6e9e2bffe25933185435b97594cd994bb3b"
 dependencies = [
  "awsm-renderer-curves",
  "awsm-renderer-geometry",
@@ -308,9 +308,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-scene"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a010e5609296c9edbf9a3d59b89db49246307b29d08125afaa1f72019be4387"
+checksum = "c2dbe92a0a7aa3e2b7b0fce39839bfe465f8f0a54a28b8b8454d6d8688df6ec6"
 dependencies = [
  "awsm-renderer-mujoco-format",
  "glam 0.32.1",
@@ -322,9 +322,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-scene-loader"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d166638eeaa8647a0d0450f97d201d6d6fad5e5a4481b67d0c8d5a5c1e7b9a1"
+checksum = "e116f3316bd0e3a17f22e4aa2c2c502211e9d3b441adecee0f51fdcc9c1f7d0d"
 dependencies = [
  "anyhow",
  "awsm-renderer",
@@ -348,8 +348,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-settings"
-version = "0.1.5"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.5#bfec9d3400bbc7cf70c6304966765a82bfb275e6"
+version = "0.1.8"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.8#3a8c0c39db1d0d1515a1838fdeccefeceda1b052"
 dependencies = [
  "awsm-renderer",
  "awsm-renderer-kit-web",
@@ -363,8 +363,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-stats"
-version = "0.1.5"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.5#bfec9d3400bbc7cf70c6304966765a82bfb275e6"
+version = "0.1.8"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.8#3a8c0c39db1d0d1515a1838fdeccefeceda1b052"
 dependencies = [
  "awsm-renderer",
  "awsm-renderer-kit-web",
@@ -376,9 +376,9 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-tangents"
-version = "0.46.1"
+version = "0.46.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "29589bda7d782fa1e4cd9b6ee5c200c207bfed4e607586e1e64c7528395174c9"
+checksum = "47a77aee48bcd092e560fdc9017be560f2fb8bad52a020f545bb4266d3dae9be"
 dependencies = [
  "bevy_mikktspace",
 ]

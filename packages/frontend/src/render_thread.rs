@@ -36,8 +36,8 @@ use web_sys::js_sys;
 
 use awsm_renderer::AwsmRenderer;
 use awsm_renderer_settings::{
-    apply_anti_aliasing, post_to_page, scene_anti_aliasing, AaMode, SettingsToPage,
-    SettingsToWorker,
+    apply_anti_aliasing, apply_taa_scale, post_to_page, scene_anti_aliasing, AaMode,
+    SettingsToPage, SettingsToWorker,
 };
 use awsm_renderer_stats::{
     post_report, stats_logging, FrameInput, RendererTimings, StatsCollector, StatsToWorker,
@@ -408,6 +408,9 @@ async fn run(
     // applied yet (a newer one replaces it), and whether one is being applied.
     let pending_aa: Rc<Cell<Option<AaMode>>> = Rc::new(Cell::new(None));
     let busy = Rc::new(Cell::new(false));
+    // The page auto-tuner's latest TAA render scale (the kit's `taa-scale`),
+    // applied by the render loop; an anti-aliasing change drops it.
+    let pending_taa_scale: Rc<Cell<Option<f32>>> = Rc::new(Cell::new(None));
 
     install_onmessage(
         model.clone(),
@@ -416,6 +419,7 @@ async fn run(
         collector.clone(),
         sim_stats.clone(),
         pending_aa.clone(),
+        pending_taa_scale.clone(),
     )?;
     // Only now is the worker listening — main holds the model message until
     // this arrives.
@@ -491,6 +495,16 @@ async fn run(
             schedule(&raf_run);
             return;
         };
+        // The auto-tuner's TAA render scale: sync, no compile, TAA keeps its
+        // history. Only here, with the renderer in hand and no
+        // anti-aliasing change pending or running.
+        if let Some(scale) = pending_taa_scale.take() {
+            match apply_taa_scale(r, scale) {
+                Ok(Some(applied)) => tracing::info!("render thread: TAA render scale {applied}"),
+                Ok(None) => {}
+                Err(message) => tracing::warn!("render thread: {message}"),
+            }
+        }
 
         // The sim worker announced its model: bind its pose block to the
         // scene's sim instance.
@@ -1023,8 +1037,8 @@ struct OverlayToggles {
 /// Install this worker's post-load `onmessage`: the forwarded MuJoCo model
 /// description (`kind: "mujoco-model"`), the sim's Stats reports (`kind:
 /// "sim-stats"`), the camera state, and the settings and stats kit's
-/// messages (canvas resizes, the anti-aliasing mode, which Stats groups are
-/// open, the page's own measurements).
+/// messages (canvas resizes, the anti-aliasing mode, the auto-tuner's TAA
+/// scale, which Stats groups are open, the page's own measurements).
 fn install_onmessage(
     model: Rc<RefCell<Option<JsValue>>>,
     camera: Rc<RefCell<OrbitCamera>>,
@@ -1032,6 +1046,7 @@ fn install_onmessage(
     collector: Rc<RefCell<StatsCollector>>,
     sim_stats: Rc<RefCell<SimStats>>,
     pending_aa: Rc<Cell<Option<AaMode>>>,
+    pending_taa_scale: Rc<Cell<Option<f32>>>,
 ) -> Result<(), JsValue> {
     let scope = js_sys::global().unchecked_into::<web_sys::DedicatedWorkerGlobalScope>();
     let cb = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
@@ -1057,7 +1072,13 @@ fn install_onmessage(
         // The settings and stats kit's messages (`{type: …}`).
         if let Some(message) = SettingsToWorker::from_js(&data) {
             match message {
-                Ok(SettingsToWorker::AntiAlias { mode }) => pending_aa.set(Some(mode)),
+                // A new mode brings its own TAA scale: drop a pending one.
+                Ok(SettingsToWorker::AntiAlias { mode }) => {
+                    pending_aa.set(Some(mode));
+                    pending_taa_scale.set(None);
+                }
+                // The page's auto-tuner: the render loop applies the latest.
+                Ok(SettingsToWorker::TaaScale { scale }) => pending_taa_scale.set(Some(scale)),
                 Ok(SettingsToWorker::Resize { width, height }) => {
                     if width > 0 && height > 0 {
                         canvas.set_width(width);

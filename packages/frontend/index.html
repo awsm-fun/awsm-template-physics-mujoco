@@ -176,10 +176,12 @@
         .settings-select { font: inherit; font-size: 12.5px; color: #e8edf7; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.35); border-radius: 6px; padding: 4px 8px; cursor: pointer; accent-color: #7fd1ff; }
         /* The Auto button beside the slider (awsm-renderer-kit 0.1.5): lit
            (aria-pressed) while the resolution is automatic; after a slider
-           drag, a press goes back to it. */
+           drag, a press goes back to it. A press while lit still does
+           something (0.1.8: the auto-tuner starts over), so it keeps the
+           pointer. */
         .settings-auto { margin-left: auto; font: inherit; font-size: 11.5px; color: #8fa3c4; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.2); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
         .settings-auto:hover { color: #e8edf7; border-color: #7fd1ff; }
-        .settings-auto[aria-pressed="true"] { color: #7fd1ff; border-color: rgba(127, 209, 255, 0.6); background: rgba(127, 209, 255, 0.12); cursor: default; }
+        .settings-auto[aria-pressed="true"] { color: #7fd1ff; border-color: rgba(127, 209, 255, 0.6); background: rgba(127, 209, 255, 0.12); }
         .settings-row .settings-label { white-space: nowrap; }
         .settings-row .res-slider { flex: 0 1 150px; min-width: 90px; }
         .settings-hint { margin: 16px 0 0; font-size: 11.5px; line-height: 1.5; color: #8fa3c4; }

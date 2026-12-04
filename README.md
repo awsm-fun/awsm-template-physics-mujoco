@@ -159,18 +159,26 @@ remembers its state.
 anti-aliasing: Off, SMAA, MSAA 4×, TAA, or TAA upscaling from 67%, 58% or 50%
 of the resolution (Quality, Balanced, Performance). TAA is the default on a
 desktop; a touch device starts with MSAA 4× (and a lower resolution), a
-software GPU with anti-aliasing off (and 50% resolution). `?aa=<mode>` (`off`, `smaa`, `msaa`, `taa`, `taa-quality`,
-`taa-balanced`, `taa-performance`) picks one for a single visit without
-storing it, and `?reset` forgets every stored setting. **About** (bottom
+software GPU with anti-aliasing off (and 50% resolution). From there the
+kit's auto-tuner follows the Stats reports to hold 60 fps with headroom:
+it lowers the resolution (under TAA, TAA's internal render scale first: the
+kit's `taa-scale` message) and raises it, above native on a ~1x desktop
+display (up to 200%) where the GPU has the time. Dragging the resolution
+slider makes it yours (stored, never tuned); **Auto** beside it goes back
+to automatic and tunes from scratch. `?aa=<mode>` (`off`, `smaa`, `msaa`,
+`taa`, `taa-quality`, `taa-balanced`, `taa-performance`) picks one for a
+single visit without storing it, and `?reset` forgets every stored setting.
+**About** (bottom
 centre) says what the demo is and, on its Stats tab, what every number in the
 panel means (the panel's `what do these mean?` opens it there).
 
 Settings and Stats come from
 [awsm-renderer-kit](https://github.com/awsm-fun/awsm-renderer-kit), shared by
 every awsm-renderer template: its `SettingsPanel` and `StatsPanel` on the
-main thread, and its stats collector and anti-aliasing switch in the render
-worker. What is this app's own is in `packages/frontend/src/stats.rs` (the
-frame phases and the sim group) and `packages/frontend/src/main_thread.rs`
+main thread (with the resolution auto-tuner), and its stats collector,
+anti-aliasing switch and TAA-scale setter in the render worker. What is
+this app's own is in `packages/frontend/src/stats.rs` (the frame phases
+and the sim group) and `packages/frontend/src/main_thread.rs`
 (where the panels mount, and the words); the About modal is
 `packages/frontend/src/about.rs`.
 

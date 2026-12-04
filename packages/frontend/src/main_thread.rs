@@ -38,8 +38,8 @@ use web_sys::{HtmlCanvasElement, HtmlElement, MessageEvent, Worker, WorkerOption
 
 use awsm_renderer_settings::fullscreen::{self, FullscreenHooks};
 use awsm_renderer_settings::{
-    probe_gpu, AaDefaults, AaMode, SettingsConfig, SettingsHooks, SettingsOptions, SettingsPanel,
-    SettingsStore, SettingsToWorker, SettingsUi,
+    probe_gpu, AaDefaults, AaMode, AutoTuneHooks, SettingsConfig, SettingsHooks, SettingsOptions,
+    SettingsPanel, SettingsStore, SettingsToWorker, SettingsUi, TuneSummary,
 };
 use awsm_renderer_stats::{StatsCollector, StatsHooks, StatsPanel, StatsToPage, StatsToWorker};
 
@@ -250,8 +250,13 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     let on_render_msg = Closure::<dyn FnMut(MessageEvent)>::new(clone!(
         status, model_msg, scene_ready, render_ref, mujoco_ref, stats, settings, link => move |e: MessageEvent| {
             let data = e.data();
-            // The kit's messages first: the compile overlay, the Stats report.
-            if settings.handle_js(&data) || stats.handle_js(&data) {
+            // The kit's messages first: the compile overlay, the Stats report
+            // (which also feeds the resolution auto-tuner).
+            if settings.handle_js(&data) {
+                return;
+            }
+            if stats.handle_js(&data) {
+                feed_tuner(&settings, &stats);
                 return;
             }
             match serde_wasm_bindgen::from_value::<RenderMsg>(data) {
@@ -270,6 +275,11 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
                 Ok(RenderMsg::Ready) => {
                     loading_log("first frames rendered — ready");
                     loading_done();
+                    // The scene is on screen: if this load applied the
+                    // reduced touch / software-GPU defaults, say so; the
+                    // resolution auto-tuner's warm-up starts.
+                    settings.ready();
+                    settings.tune_ready();
                     status.set("running — drag orbits, wheel zooms".into());
                 }
                 Ok(RenderMsg::Error { message }) => {
@@ -366,7 +376,8 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     sim_profile.attach(mujoco.clone());
     *mujoco_ref.borrow_mut() = Some(mujoco);
 
-    // Layout changes and the Settings modal → `resize` / `anti-alias`.
+    // Layout changes and the Settings modal → `resize` / `anti-alias`; the
+    // auto-tuner (below) → `resize` / `taa-scale`.
     settings.start(
         &canvas,
         SettingsHooks {
@@ -380,6 +391,18 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
             extra_rows: Vec::new(),
         },
     );
+    // The kit's resolution auto-tuner: from the stats reports (`feed_tuner`)
+    // it moves the canvas scale (through `on_resize` above) and, under TAA,
+    // TAA's internal render scale (`taa-scale`, applied by the render
+    // worker). A user's own resolution choice is never moved.
+    settings.auto_tune(AutoTuneHooks {
+        post_taa_scale: Box::new(clone!(link => move |scale| {
+            link.post_settings(SettingsToWorker::TaaScale { scale });
+        })),
+        log: Some(Box::new(|line: &str| tracing::info!("[tune] {line}"))),
+        on_advice: None,
+        on_struggling: None,
+    });
     install_pointer(&window, &canvas, render, stats)?;
 
     status.set("loading scene…".into());
@@ -389,14 +412,15 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
 /// The kit's messages from the panels to the render worker. The worker
 /// listens only once its scene is loaded (`SceneReady`); until then the
 /// latest of each kind waits here (the panel's last `stats-view`, the latest
-/// canvas size, a Settings change), and the page's once-a-second samples are
-/// dropped.
+/// canvas size, a Settings change, the auto-tuner's TAA scale), and the
+/// page's once-a-second samples are dropped.
 #[derive(Default)]
 struct WorkerLink {
     worker: RefCell<Option<Worker>>,
     view: RefCell<Option<StatsToWorker>>,
     size: Cell<Option<(u32, u32)>>,
     aa: Cell<Option<AaMode>>,
+    taa_scale: Cell<Option<f32>>,
 }
 
 impl WorkerLink {
@@ -407,7 +431,12 @@ impl WorkerLink {
         }
         match message {
             SettingsToWorker::Resize { width, height } => self.size.set(Some((width, height))),
-            SettingsToWorker::AntiAlias { mode } => self.aa.set(Some(mode)),
+            // A new mode brings its own TAA scale.
+            SettingsToWorker::AntiAlias { mode } => {
+                self.aa.set(Some(mode));
+                self.taa_scale.set(None);
+            }
+            SettingsToWorker::TaaScale { scale } => self.taa_scale.set(Some(scale)),
         }
     }
 
@@ -439,6 +468,26 @@ impl WorkerLink {
         if let Some(mode) = self.aa.take() {
             self.post_settings(SettingsToWorker::AntiAlias { mode });
         }
+        if let Some(scale) = self.taa_scale.take() {
+            self.post_settings(SettingsToWorker::TaaScale { scale });
+        }
+    }
+}
+
+/// A stats report from the render worker feeds the resolution auto-tuner
+/// (reports still showing a `status` have no figures yet). `may_raise` is
+/// always true: this page has no rounds or menus to wait for.
+fn feed_tuner(settings: &SettingsPanel, stats: &StatsPanel) {
+    if let Some(report) = stats.last_report().filter(|r| r.status.is_none()) {
+        let s = report.summary;
+        settings.tune(
+            TuneSummary {
+                gpu_ms: s.gpu_ms,
+                fps: s.fps,
+                refresh_ms: s.refresh_ms,
+            },
+            true,
+        );
     }
 }
 

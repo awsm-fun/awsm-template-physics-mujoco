@@ -12,9 +12,10 @@
 //!   to nodes.
 //! - **main ↔ render worker**: small serde messages (progress, the camera
 //!   state) and the settings and stats kit's messages (resize, the
-//!   anti-aliasing mode and its compile progress, the Stats report and which
-//!   Stats groups are open: plain objects with a `type`, see
-//!   awsm-renderer-settings and awsm-renderer-stats) over `postMessage`.
+//!   anti-aliasing mode and its compile progress, the auto-tuner's TAA
+//!   scale, the Stats report and which Stats groups are open: plain objects
+//!   with a `type`, see awsm-renderer-settings and awsm-renderer-stats) over
+//!   `postMessage`.
 //! - **main ↔ MuJoCo worker**: raw JS objects (`{kind: ...}`) — see
 //!   `web/workers/mujoco-worker.js`; the model description crosses once at
 //!   startup, tagged `kind: "model"`, and is forwarded to the render worker
