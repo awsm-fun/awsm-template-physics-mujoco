@@ -35,9 +35,9 @@ publish = false
 #   awsm-renderer-meshgen      runtime primitive meshes (sphere/box/cylinder/…)
 #                              for mirroring MuJoCo geoms that have no bundle
 #                              asset.
-awsm-renderer = "0.46.11"
-awsm-renderer-scene = "0.46.11"
-awsm-renderer-scene-loader = { version = "0.46.11", features = ["http"] }
+awsm-renderer = "0.47.0"
+awsm-renderer-scene = "0.47.0"
+awsm-renderer-scene-loader = { version = "0.47.0", features = ["http"] }
 
 # ── Settings and stats, shared by every awsm-renderer app ───────────────────
 #   awsm-renderer-settings  the anti-aliasing modes (with TAA), the resolution
@@ -48,9 +48,9 @@ awsm-renderer-scene-loader = { version = "0.46.11", features = ["http"] }
 #                           report) and the web-sys panel that shows them
 # One crate is both the page and the render worker here, so it enables both
 # sides' features.
-awsm-renderer-settings = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.8", features = ["renderer", "scene", "web", "ui"] }
-awsm-renderer-stats = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.8", features = ["renderer", "web", "ui"] }
-awsm-renderer-meshgen = "0.46.11"
+awsm-renderer-settings = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.9", features = ["renderer", "scene", "web", "ui"] }
+awsm-renderer-stats = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.9", features = ["renderer", "web", "ui"] }
+awsm-renderer-meshgen = "0.47.0"
 
 # ── DOM, driven from pure Rust ──────────────────────────────────────────────
 # NOTE: the published dominator 0.5.38 is incompatible with

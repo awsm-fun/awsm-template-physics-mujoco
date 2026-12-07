@@ -182,6 +182,17 @@
         .settings-auto { margin-left: auto; font: inherit; font-size: 11.5px; color: #8fa3c4; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.2); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
         .settings-auto:hover { color: #e8edf7; border-color: #7fd1ff; }
         .settings-auto[aria-pressed="true"] { color: #7fd1ff; border-color: rgba(127, 209, 255, 0.6); background: rgba(127, 209, 255, 0.12); }
+        /* The auto-tuner's advice banner (awsm-renderer-kit 0.1.9): "can't hold
+           a steady 60 fps" with a Settings button, or "your resolution is too
+           heavy" with Use Auto, and Dismiss. Rare, and only after 3 s without
+           input. The kit positions it and gives it a plain look; this puts it
+           above the bottom buttons (its default spot is the About pill's) in
+           the Settings modal's colours. Opaque: no backdrop-filter over the
+           canvas. */
+        .tune-banner { bottom: 64px; max-width: min(92vw, 30rem); font: inherit; font-size: 13px; line-height: 1.45; color: #cfe0f5; background: rgba(13, 18, 28, 0.96); border: 1px solid rgba(127, 209, 255, 0.22); border-radius: 12px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5); }
+        .tune-banner-action, .tune-banner-dismiss { font: inherit; font-size: 12px; color: #8fa3c4; background: rgba(20, 30, 48, 0.85); border: 1px solid rgba(127, 209, 255, 0.2); border-radius: 999px; padding: 4px 12px; }
+        .tune-banner-action { color: #7fd1ff; border-color: rgba(127, 209, 255, 0.6); background: rgba(127, 209, 255, 0.12); }
+        .tune-banner-action:hover, .tune-banner-dismiss:hover { color: #e8edf7; border-color: #7fd1ff; }
         .settings-row .settings-label { white-space: nowrap; }
         .settings-row .res-slider { flex: 0 1 150px; min-width: 90px; }
         .settings-hint { margin: 16px 0 0; font-size: 11.5px; line-height: 1.5; color: #8fa3c4; }

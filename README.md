@@ -165,7 +165,12 @@ it lowers the resolution (under TAA, TAA's internal render scale first: the
 kit's `taa-scale` message) and raises it, above native on a ~1x desktop
 display (up to 200%) where the GPU has the time. Dragging the resolution
 slider makes it yours (stored, never tuned); **Auto** beside it goes back
-to automatic and tunes from scratch. `?aa=<mode>` (`off`, `smaa`, `msaa`,
+to automatic and tunes from scratch. The tuner lowers only for missed
+frames, ignores the first seconds of warm-up, and remembers where it
+settled per display for the next visit. If it runs out of levers, or
+frames are missed at a resolution you chose, a small banner (the kit's,
+styled in `index.html`) says so after a few seconds without input.
+`?aa=<mode>` (`off`, `smaa`, `msaa`,
 `taa`, `taa-quality`, `taa-balanced`, `taa-performance`) picks one for a
 single visit without storing it, and `?reset` forgets every stored setting.
 **About** (bottom
