@@ -36,8 +36,8 @@ then the whole setup runs again.
 
 The environment has its own copy of the file, and nothing warns you when it gets old. After this
 repo's file changes, load it there again.
-Anyone who can use the environment can read what is in it, so keep secrets out. (Its *network
-secrets* are different: a session can use those, but not read them.)
+Anyone who can use the environment can read what is in it, so keep secrets out. The
+one exception is a key that can do little harm, like the one for [live previews](#live-previews).
 
 ## What a session there can do
 
@@ -64,40 +64,43 @@ What it can't do:
 All of this was tried in every template on a bare Ubuntu 24.04 machine without a GPU. In a real cloud
 session, the setup, a build, a picture and a change in the scene editor were tried with one template.
 Exporting a scene, `task check` and making a model were not. Nor were live previews: those were only
-tried on a computer, against a local copy of the preview site.
+tried on a computer, with a local storage server in place of Cloudflare's.
 
 ## Live previews
 
 Optional. Without it, nothing is ever uploaded. With it, a session can build the app, put it online at
 an address of its own, and give you the link. Everybody who has the link can open the preview.
 
-It takes a [Cloudflare](https://www.cloudflare.com) account with its storage, R2, turned on. R2 is free up to
-10 GB, and Cloudflare bills what goes over. The previews get a storage bucket and
-a small program of their own ([tools/cloud/preview/worker.mjs](../tools/cloud/preview/worker.mjs)). Its password can
-add and replace previews, and do nothing else with your account. But a preview can run any code, so don't put them
-on a domain where people sign in.
+It takes a storage bucket at [Cloudflare](https://www.cloudflare.com), called R2. You first go
+through a checkout to switch it on. It is free up to 10 GB, and Cloudflare bills what goes over. **Make a bucket only for previews.** Whoever can use the cloud environment can read
+its key, and could change or delete everything in that bucket. A preview can also run any code, so don't
+put them on a domain where people sign in.
 
-**On your computer, once,** in `tools/cloud/preview/`:
+**On Cloudflare's website,** under *R2*:
 
-1. `npx wrangler@4 login` opens Cloudflare in your browser.
-2. `npx wrangler@4 r2 bucket create previews --no-update-config` makes the bucket.
-3. `npx wrangler@4 r2 bucket lifecycle add previews expire --expire-days 14 --force` deletes each
-   preview after two weeks.
-4. `npx wrangler@4 deploy` puts the program online and prints its address. For an address on a domain
-   you have at Cloudflare, add `--domain previews.example.com`.
-5. This makes a password, gives it to the program, and copies it without showing it. (On Linux, write
-   `wl-copy` or `xclip -selection clipboard` instead of `pbcopy`.)
-
-   ```sh
-   openssl rand -hex 32 | tr -d '\n' | tee >(pbcopy) | npx wrangler@4 secret put PREVIEW_TOKEN
-   ```
+1. Create a bucket.
+2. In its settings, give it a public address: a domain of yours that is in the same Cloudflare
+   account, or the *public development URL*.
+3. In its settings, add an *object lifecycle rule* that deletes files after 14 days.
+4. Create an API token with *Object Read & Write*, **for this bucket only**. It shows you an *Access Key ID* and
+   a *Secret Access Key*.
+5. Only for apps with threads, on a domain of yours: under *Rules*, add a *response header transform rule* for
+   that address. It sets `Cross-Origin-Opener-Policy` to `same-origin` and `Cross-Origin-Embedder-Policy` to
+   `require-corp`. They run without it too, but a second preview in the same tab can then hang until you
+   reload the page.
 
 **In the cloud environment,** at [claude.ai/code](https://claude.ai/code), edit it:
 
-1. **Environment variables:** `PREVIEW_URL=https://previews.example.com`, with your address.
-2. **Network secrets:** *Add secret*, of the type *Bearer*. The allowed website is the same address
-   without `https://`, and the value is the password. This way the session can use it, but not read it.
-   (On a Team or Enterprise plan the form can look different: there it is a *Host* and a *Token*.)
+1. **Allowed domains:** add `*.r2.cloudflarestorage.com` and the bucket's public address, without `https://`.
+2. **Environment variables:**
 
-Then start a new session, and ask for a preview. To shut it all down, delete the program, then empty
-and delete the bucket, on Cloudflare's website.
+   ```sh
+   PREVIEW_URL=https://preview.example.com
+   PREVIEW_BUCKET=https://<account>.r2.cloudflarestorage.com/<bucket>
+   PREVIEW_KEY_ID=<Access Key ID>
+   PREVIEW_KEY_SECRET=<Secret Access Key>
+   ```
+
+   The first is the bucket's public address. The second is in the bucket's settings, as *S3 API*.
+
+Then start a new session, and ask for a preview.
