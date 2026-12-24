@@ -187,11 +187,12 @@ and the sim group) and `packages/frontend/src/main_thread.rs`
 (where the panels mount, and the words); the About modal is
 `packages/frontend/src/about.rs`.
 
-Other tasks: `task build` (production build into `dist/`), `task check`
-(threaded `cargo check`, no serve), `task lint` (clippy), `task fmt` (format),
-`task clean`. CI (`.github/workflows/ci.yml`) runs `cargo fmt --check` and
-`task lint` on every push and PR; on merge to `main`,
-`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages.
+Other tasks: `task build` (production build into `dist/`), `task check` (everything
+CI runs: formatting, clippy with warnings as errors), `task fmt`, `task clean`,
+and `task editors` (the servers that connect Claude Code to
+[scene.awsm.fun](https://scene.awsm.fun) and [audio.awsm.fun](https://audio.awsm.fun)).
+On every merge to `main`, `.github/workflows/deploy.yml` builds and publishes `dist/`
+to GitHub Pages.
 
 ## The threads
 
@@ -290,7 +291,7 @@ C/C++ toolchain, no submodule, its own wasm module and heap. The Basis texture
 transcoder rides the same pattern at `web/vendor/basis`.
 
 The Rust side is the **`awsm-renderer`** family (renderer, scene loader,
-meshgen) plus `dominator` / `futures-signals` and `glam 0.32`. During
-development the renderer crates are **path-dependencies on a sibling checkout**
-of the renderer repo (see `Cargo.toml`); a released cut of this template pins
-them to the published crates.io versions instead.
+meshgen) plus `dominator` / `futures-signals` and `glam 0.32`, all
+from crates.io except two git dependencies: `awsm-renderer-kit` (the Settings and
+Stats panels), pinned to a tag, and `dominator`, patched to an upstream commit until a
+release has its fix (see `Cargo.toml`).

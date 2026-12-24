@@ -18,22 +18,19 @@ jobs:
     name: test-ci
     runs-on: ubuntu-latest
     steps:
-      # vendor/box3d is a git submodule — box3d-sys compiles it into the bundle.
       - uses: actions/checkout@v6
-        with:
-          submodules: true
 
       # Nightly + rust-src: this template is a *threaded* wasm build that
       # recompiles std with atomics via `-Z build-std` (see rust-toolchain.toml /
       # Taskfile.yml). rustfmt + clippy + the wasm target cover the lint gate.
-      # Ubuntu's stock clang has the wasm backend, so box3d-sys builds as-is.
+      # Ubuntu's stock clang has the wasm backend, so the C++ in
+      # the renderer's crates builds as it is.
       - name: Install Rust (nightly)
         uses: dtolnay/rust-toolchain@nightly
         with:
           targets: wasm32-unknown-unknown
           components: rust-src, rustfmt, clippy
 
-      # `task lint` runs clippy under the threaded profile.
       - name: Install Task
         uses: arduino/setup-task@v2
         with:
@@ -46,8 +43,6 @@ jobs:
           shared-key: "physics-mujoco"
           cache-on-failure: true
 
-      - name: Format
-        run: cargo fmt --all -- --check
-
-      - name: Lint (clippy, threaded wasm)
-        run: task lint
+      # Formatting, and clippy with warnings as errors.
+      - name: Check
+        run: task check
