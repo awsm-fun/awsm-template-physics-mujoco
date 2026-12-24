@@ -35,9 +35,9 @@ publish = false
 #   awsm-renderer-meshgen      runtime primitive meshes (sphere/box/cylinder/…)
 #                              for mirroring MuJoCo geoms that have no bundle
 #                              asset.
-awsm-renderer = "0.47.0"
-awsm-renderer-scene = "0.47.0"
-awsm-renderer-scene-loader = { version = "0.47.0", features = ["http"] }
+awsm-renderer = "0.49.0"
+awsm-renderer-scene = "0.49.0"
+awsm-renderer-scene-loader = { version = "0.49.0", features = ["http"] }
 
 # ── Settings and stats, shared by every awsm-renderer app ───────────────────
 #   awsm-renderer-settings  the anti-aliasing modes (with TAA), the resolution
@@ -48,9 +48,9 @@ awsm-renderer-scene-loader = { version = "0.47.0", features = ["http"] }
 #                           report) and the web-sys panel that shows them
 # One crate is both the page and the render worker here, so it enables both
 # sides' features.
-awsm-renderer-settings = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.9", features = ["renderer", "scene", "web", "ui"] }
-awsm-renderer-stats = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.9", features = ["renderer", "web", "ui"] }
-awsm-renderer-meshgen = "0.47.0"
+awsm-renderer-settings = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.11", features = ["renderer", "scene", "web", "ui"] }
+awsm-renderer-stats = { git = "https://github.com/awsm-fun/awsm-renderer-kit", tag = "v0.1.11", features = ["renderer", "web", "ui"] }
+awsm-renderer-meshgen = "0.49.0"
 
 # ── DOM, driven from pure Rust ──────────────────────────────────────────────
 # NOTE: the published dominator 0.5.38 is incompatible with
@@ -67,7 +67,7 @@ futures-signals = "0.3"
 # at the renderer's 0.32: glam types cross the renderer API boundary, so a
 # mismatched major would fail to type-check.
 glam = "0.32"
-gloo-net = { version = "0.7", features = ["http"] }
+gloo-net = { version = "0.8", features = ["http"] }
 wasm-bindgen = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
 js-sys = "0.3.107"

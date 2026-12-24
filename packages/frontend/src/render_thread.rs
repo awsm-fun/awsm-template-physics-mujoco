@@ -63,7 +63,7 @@ const CAMERA_FAR: f32 = 400.0;
 /// one release to the next, so after a deployed upgrade a browser could
 /// otherwise pair a cached old transcoder with the new worker script. Bump it
 /// together with the awsm-renderer version in Cargo.toml.
-const BASIS_VERSION: &str = "0.47.0";
+const BASIS_VERSION: &str = "0.49.0";
 
 /// The renderer, shared by the frame loop and the message handler. `None`
 /// while an anti-aliasing change owns it across its awaits.
@@ -295,6 +295,13 @@ async fn run(
         .build()
         .await
         .map_err(|e| JsValue::from_str(&format!("build renderer: {e}")))?;
+    // The browser can take the GPU away for good (a driver reset, a crashed GPU
+    // process): every later frame is then silently blank. Say so on the page.
+    renderer.gpu.on_device_lost(|reason| {
+        post_to_main(&RenderMsg::Error {
+            message: format!("the GPU was lost ({reason}): reload the page to start again"),
+        });
+    });
     post_progress(&format!(
         "render worker: WebGPU device + renderer ready (anti-aliasing: {})",
         AaMode::from_anti_aliasing(&renderer.anti_aliasing).label()

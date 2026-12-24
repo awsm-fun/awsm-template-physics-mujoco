@@ -27,11 +27,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      # vendor/box3d is a git submodule — box3d-sys compiles it into the bundle
-      # (ubuntu's stock clang has the wasm backend).
       - uses: actions/checkout@v6
-        with:
-          submodules: true
 
       # Nightly + rust-src: threaded wasm build recompiles std with atomics via
       # `-Z build-std` (see rust-toolchain.toml / Taskfile.yml).
@@ -55,7 +51,7 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
         with:
-          shared-key: "single-player-game-physics"
+          shared-key: "physics-mujoco"
           cache-on-failure: true
 
       - name: Configure Pages

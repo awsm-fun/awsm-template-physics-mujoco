@@ -7,6 +7,10 @@ vars:
   # Dev media server (see `media-dev`): the repo's media/ served OUTSIDE Trunk
   # so editor exports don't trigger a rebuild/reload storm.
   PORT_MEDIA: "9001"
+  # The editors' MCP servers. scene.awsm.fun and audio.awsm.fun look for them on
+  # exactly these ports, and so does .mcp.json: change them only together.
+  PORT_MCP_SCENE: "9086"
+  PORT_MCP_AUDIO: "9171"
   # Directory of a wasm-capable clang for meshopt's `cc` build (Apple clang has
   # no wasm backend). Empty => a wasm-capable `clang` is already on PATH, i.e.
   # Linux/CI — use the bare tool names. Honors a preset $CC_wasm32_unknown_unknown.
@@ -31,6 +35,8 @@ vars:
   #      (stable std has no atomics). Needs nightly + rust-src, pinned by
   #      rust-toolchain.toml.
   #   3. COOP/COEP headers on serve (Trunk.toml) -> crossOriginIsolated.
+  #   4. --remap-path-prefix: keeps your home folder's path out of the wasm,
+  #      where rustc writes it with every source file.
   # +simd128: every WebGPU-capable browser has wasm SIMD; glam/renderer code
   # benefits. (MuJoCo runs as its own prebuilt Emscripten module — see
   # web/vendor/mujoco — so it is NOT part of this Rust build at all.)
@@ -46,6 +52,7 @@ vars:
     -C link-arg=--export=__tls_size
     -C link-arg=--export=__tls_align
     -C link-arg=--export=__wasm_init_tls
+    --remap-path-prefix={{.HOME}}=home
 
 # Point meshopt's `cc` build (meshoptimizer C++ -> wasm) at a wasm-capable
 # compiler, PORTABLY — this is what makes the build work on both macOS and
@@ -62,9 +69,9 @@ env:
 
 tasks:
   default:
-    desc: "List all tasks"
+    desc: "List the tasks"
     cmds:
-      - task --list-all
+      - task --list
 
   preflight:
     desc: "Verify toolchain: a wasm-capable clang (for meshopt's C++)"
@@ -97,6 +104,9 @@ tasks:
     internal: true
     desc: "trunk serve with the threaded profile + COOP/COEP headers"
     deps: [preflight]
+    preconditions:
+      - sh: command -v trunk
+        msg: "trunk not found. Install it with: brew install trunk   (or: cargo install trunk --locked)"
     # Trunk runs from the frontend package (index.html + Trunk.toml live
     # there); its Trunk.toml points dist back at the repo root.
     dir: packages/frontend
@@ -119,6 +129,9 @@ tasks:
     # is laid out exactly like the deployed dist (bundle/ + mujoco/), so ONE
     # `?media=` base covers everything. `--cors` is enough under COEP (all
     # media access is `fetch`).
+    preconditions:
+      - sh: command -v http-server
+        msg: "http-server not found. Install it with: cargo install http-server   (or: npm install -g http-server)"
     cmds:
       - http-server media --cors -p {{.PORT_MEDIA}}
 
@@ -143,13 +156,10 @@ tasks:
       - trunk build --release --public-url "{{.PUBLIC_URL}}"
 
   check:
-    desc: "cargo check on the threaded profile (no serve)"
-    deps: [preflight]
-    env:
-      RUSTFLAGS: "{{.THREADED_RUSTFLAGS}}"
-      CARGO_UNSTABLE_BUILD_STD: "std,panic_abort"
+    desc: "Everything CI runs: formatting, and clippy with warnings as errors"
     cmds:
-      - cargo check --workspace --target wasm32-unknown-unknown
+      - task: fmt-check
+      - task: lint
 
   lint:
     desc: "clippy on the threaded profile, warnings = errors (CI gate)"
@@ -159,6 +169,30 @@ tasks:
       CARGO_UNSTABLE_BUILD_STD: "std,panic_abort"
     cmds:
       - cargo clippy --workspace --target wasm32-unknown-unknown -- -D warnings
+
+  editors:
+    desc: "Run the servers that connect Claude Code to the scene and audio editors (start this before Claude Code; Ctrl-C stops both)"
+    deps: [editors:scene, editors:audio]
+
+  editors:scene:
+    internal: true
+    preconditions:
+      - sh: command -v awsm-renderer-scene-mcp
+        msg: 'awsm-renderer-scene-mcp not found. Get it from https://github.com/awsm-fun/awsm-renderer/releases'
+    cmds:
+      - |
+        if nc -z 127.0.0.1 {{.PORT_MCP_SCENE}} 2>/dev/null; then echo "something already runs on port {{.PORT_MCP_SCENE}}: using it as the scene editor's server"
+        else awsm-renderer-scene-mcp --port {{.PORT_MCP_SCENE}}; fi
+
+  editors:audio:
+    internal: true
+    preconditions:
+      - sh: command -v awsm-audio-mcp
+        msg: 'awsm-audio-mcp not found. Get it from https://github.com/awsm-fun/awsm-audio/releases'
+    cmds:
+      - |
+        if nc -z 127.0.0.1 {{.PORT_MCP_AUDIO}} 2>/dev/null; then echo "something already runs on port {{.PORT_MCP_AUDIO}}: using it as the audio editor's server"
+        else awsm-audio-mcp --port {{.PORT_MCP_AUDIO}}; fi
 
   fmt:
     desc: "format all Rust source"
