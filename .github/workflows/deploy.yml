@@ -42,6 +42,12 @@ jobs:
         with:
           version: latest
 
+      # For the checks in tools/ (they read zstd files, which node 22.15 brought).
+      - name: Install Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
       - name: Install Task
         uses: arduino/setup-task@v2
         with:

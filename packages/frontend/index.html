@@ -234,7 +234,7 @@
 
     <!-- Bundle the editor-exported scene SAME-ORIGIN. COEP `require-corp`
          blocks cross-origin fetches, so the render worker must load the scene
-         from our own origin. `media/bundle` is the scene editor's player
+         from our own origin. `media/live/bundle` is the scene editor's player
          export — `scene.toml` (table + walls + ball, with collider nodes the
          physics thread derives its Box3D world from) plus its `assets/`
          (environment KTX2 cubemaps, PBR textures, and any imported-mesh
@@ -242,14 +242,14 @@
          worker fetches `bundle/scene.toml`, then its `HttpAssets` pulls
          `bundle/assets/<id>.ktx2|png|...` on demand as the player loader
          requests them. -->
-    <link data-trunk rel="copy-dir" href="../../media/bundle" />
+    <link data-trunk rel="copy-dir" href="../../media/live/bundle" />
 
     <!-- The SECOND scene's bundle (`?scene=flag`): the same export pipeline run
          on MuJoCo's flag model, whose cloth is a *flex* — a deformable that
          imports as an ordinary skinned mesh and is driven through the body pose
          channel. A scene is a model plus the bundle exported from it, so this
-         one is always paired with `media/mujoco/flag.xml`. -->
-    <link data-trunk rel="copy-dir" href="../../media/bundle-flag" />
+         one is always paired with `media/live/mujoco/flag.xml`. -->
+    <link data-trunk rel="copy-dir" href="../../media/live/bundle-flag" />
 
     <!-- The official MuJoCo wasm build (@mujoco/mujoco on npm, vendored — an
          Emscripten ES module + its .wasm), plus our physics worker that hosts
@@ -263,6 +263,6 @@
     <!-- The MuJoCo scenes (MJCF XML) the physics worker loads — the classic
          DeepMind humanoid and the flag (both Apache-2.0, from
          google-deepmind/mujoco). `?scene=flag` picks the second. -->
-    <link data-trunk rel="copy-dir" href="../../media/mujoco" />
+    <link data-trunk rel="copy-dir" href="../../media/live/mujoco" />
 </body>
 </html>

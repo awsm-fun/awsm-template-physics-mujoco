@@ -1,12 +1,27 @@
 {
   "mcpServers": {
+    "awsm-scene": {
+      "type": "http",
+      "url": "http://127.0.0.1:9086/mcp"
+    },
     "awsm-audio": {
       "type": "http",
       "url": "http://127.0.0.1:9171/mcp"
     },
-    "awsm-scene": {
-      "type": "http",
-      "url": "http://127.0.0.1:9086/mcp"
+    "chrome-headless": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.17.0",
+        "--headless",
+        "--isolated",
+        "--viewport=1600x900",
+        "--usageStatistics=false",
+        "--performanceCrux=false",
+        "--chromeArg=--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets"
+      ],
+      "env": {}
     }
   }
 }
