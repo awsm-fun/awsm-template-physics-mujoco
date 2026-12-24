@@ -56,7 +56,7 @@ const tasks = new Set(
 );
 for (const file of ['.claude/settings.json', '.mcp.json']) JSON.parse(read(file));
 
-const texts = ['CLAUDE.md', 'docs/art-team.md', ...readdirSync('.claude', { recursive: true }).filter((file) => /^(agents|skills)\/.*\.md$/.test(file)).map((file) => `.claude/${file}`)];
+const texts = ['CLAUDE.md', 'docs/art-team.md', 'docs/cloud.md', ...readdirSync('.claude', { recursive: true }).filter((file) => /^(agents|skills)\/.*\.md$/.test(file)).map((file) => `.claude/${file}`)];
 // Made while working, so not in every clone.
 const later = /^(notes|dist|media\/original|media\/live\/audio)(\/|$)|^\.env$/;
 const ignored = (to) => {
@@ -88,3 +88,11 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`${agents.length} agents, ${skills.length} skills: every name, command and path in them exists.`);
+
+// Only a hint: `task build` asks for exactly the wasm-bindgen in Cargo.lock.
+const cloud = 'tools/cloud/setup.sh';
+if (existsSync('renderer/Cargo.lock') && existsSync(cloud)) {
+  const wanted = read('renderer/Cargo.lock').match(/name = "wasm-bindgen"\nversion = "(.+)"/)?.[1];
+  const installed = read(cloud).match(/wasm_bindgen=(\S+)/)?.[1];
+  if (installed !== wanted) console.log(`${cloud} installs wasm-bindgen ${installed}, but renderer/Cargo.lock has ${wanted}: for cloud sessions, change it there, with its sha256.`);
+}

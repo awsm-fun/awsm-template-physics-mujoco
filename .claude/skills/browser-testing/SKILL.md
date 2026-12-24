@@ -8,6 +8,8 @@ description: How to run the app in a real browser and check that it works - head
 Use the `chrome-headless` tools. It is real Chrome with the real GPU, only without a
 window, so WebGPU, threads and full frame rates all work.
 
+(In a Claude Code cloud session there is no GPU: use the `cloud-rendering` skill there.)
+
 Fall back to ordinary browser tools when headless itself is the problem: something
 needs a visible window, fullscreen or sound, or you suspect that headless behaves
 differently. Say in your report which one you used. Never use a person's own browser

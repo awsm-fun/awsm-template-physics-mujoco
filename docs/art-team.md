@@ -74,22 +74,8 @@ its port to a network. (The line above also turns its telemetry off.)
 
 ## In the cloud
 
-Claude Code's cloud sessions have no Blender and no window. A setup script adds Blender; pictures
-are then rendered on the processor, which is slow but works.
-
-1. Commit and push what the session needs. It sees only what is in git.
-2. In [Claude Code on the web](https://claude.ai/code), add or edit a cloud environment.
-3. **Network access:** *Limited*, with *Allow package managers* on and `download.blender.org`
-   under *Allowed domains*.
-4. **Setup script:** paste all of [tools/art/cloud-setup.sh](../tools/art/cloud-setup.sh).
-5. Save, start a **new** session, and run `task art:doctor`, or `python3 tools/art/art.py doctor`
-   if Task isn't there. It should say `Blender  tested`.
-
-The editors and your Blender window can't be reached from there. Do the modelling and the
-checks in the cloud, leave `runtime` pending, bring the run folder home, and let `/art-team
-verify` finish it. Files in a cloud session disappear with it: push or download what you want to keep.
-
-The script was tried in a clean Ubuntu 24.04 container, not in a real cloud session.
+A Claude Code cloud session can make and check models too, once its environment has been set up:
+[docs/cloud.md](cloud.md) says how, and what has to wait until you are home.
 
 ## When something is wrong
 

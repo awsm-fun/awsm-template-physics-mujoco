@@ -104,7 +104,7 @@ def find_blender():
 def blender(job, timeout=1800):
     program = find_blender()
     if not program:
-        raise Problem("Blender not found. Install it (brew install --cask blender, or tools/art/cloud-setup.sh), or set BLENDER_BIN.")
+        raise Problem("Blender not found. Install it (brew install --cask blender, or in a cloud session: bash tools/cloud/setup.sh blender), or set BLENDER_BIN.")
     with tempfile.TemporaryDirectory() as folder:
         answer = Path(folder) / "answer.json"
         command = [program, "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1"]
