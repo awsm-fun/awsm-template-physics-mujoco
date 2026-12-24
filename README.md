@@ -310,7 +310,8 @@ should look like is in [`docs/look.md`](docs/look.md). `task editors` connects
 the scene and audio editors.
 
 For Claude Code on the web, [docs/cloud.md](docs/cloud.md) has the setup of a cloud
-environment: it can build the app there, and take pictures of it without a GPU.
+environment: it can build the app there, take pictures of it, and change the scene, all
+without a GPU.
 
 These start as the same files in every AWSM template. Make them yours: start with
 the table in `CLAUDE.md` and with `docs/look.md`.
