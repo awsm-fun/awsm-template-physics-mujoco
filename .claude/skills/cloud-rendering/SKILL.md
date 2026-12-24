@@ -12,11 +12,12 @@ A cloud session has no GPU. The Chrome that is already there can't run the app, 
 blank canvas** even when the app draws correctly. That isn't your bug. `tools/cloud/` has a Chrome
 that draws on the processor, a script that takes the pictures, and one that runs the scene editor.
 
-**Check the tools first:** `ls /opt/webgpu/chrome; command -v task trunk emcc blender`. If one is
-missing, the environment was set up with an older copy of the setup file, or a part of it failed.
-Add that part for this session, for example `bash tools/cloud/setup.sh webgpu`: it can take a few
-minutes, and [docs/cloud.md](../../../docs/cloud.md) lists the parts. Then tell the person, so that
-they load the file into the environment again.
+**Check the tools first:** `ls /opt/webgpu/chrome; command -v task trunk emcc blender`. (`emcc` is only
+for a project in C, and `blender` only for making models.) If one you need is missing, the environment
+was set up with an older copy of the setup file, or a part of it failed. Add that part for this
+session, for example `bash tools/cloud/setup.sh webgpu`: it can take a few minutes, and
+[docs/cloud.md](../../../docs/cloud.md) lists the parts. Then tell the person, so that they load the
+file into the environment again.
 
 ## A picture
 
@@ -66,7 +67,10 @@ node tools/cloud/editor.mjs stop                        # it keeps the processor
 - **After every change:** `wait_render_settled`, then a picture, and open it. If it says `settled` is
   false, call it again: more than 110000 ms at once fails.
 - **`export_player_bundle` can take minutes.** Run it in the background.
-- **If the page crashes,** calls say that no editor is attached. `stop`, `start`, and load the last save.
+- **If the page crashes,** calls say that no editor is attached, or even short ones time out. `stop`,
+  `start`, and load the last save.
+- **`load_player_bundle` fails after two minutes,** which a big scene can need. Look at the export in
+  the app instead.
 - **`set_active_camera` is saved with the project,** although the tool calls it temporary. Before you
   save or export, set back the `active_camera` that `project.toml` had, or none.
 - **The machine is thrown away.** Save into the repo, commit and push.

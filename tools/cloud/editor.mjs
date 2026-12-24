@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const CHROME = process.env.WEBGPU_CHROME || '/opt/webgpu/chrome';
@@ -29,6 +30,13 @@ const read = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch { r
 function running() {
   const pid = Number(read(pidFile));
   return pid && read(`/proc/${pid}/cmdline`).includes('editor.mjs') ? pid : 0;
+}
+
+// Ends a Chrome or MCP server that is left over because `serve` itself was killed.
+function clear() {
+  for (const pid of read(path.join(run, 'children')).split('\n').filter(Boolean)) {
+    if (read(`/proc/${pid}/cmdline`).includes('awsm-editor')) try { process.kill(-pid, 'SIGKILL'); } catch {}
+  }
 }
 
 // What the MCP server says about the editor page, or null.
@@ -72,6 +80,7 @@ async function start() {
   if (!version) fail('no awsm-renderer-scene in Cargo.lock');
   const home = get(version);
 
+  clear();
   fs.rmSync(run, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   fs.mkdirSync(run);
   const log = fs.openSync(path.join(run, 'editor.log'), 'w');
@@ -91,7 +100,7 @@ async function ready() {
 
 async function stop() {
   const pid = running();
-  if (!pid) return console.log('It is not running.');
+  if (!pid) { clear(); return console.log('It is not running.'); }
   process.kill(pid);
   while (running()) await sleep(100);
   console.log('Stopped.');
@@ -128,6 +137,7 @@ async function serve(home) {
     const log = fs.openSync(path.join(run, `${name}.log`), 'w');
     const child = spawn(command, args, { detached: true, stdio: ['ignore', log, log] });
     children.push(child);
+    if (child.pid) fs.appendFileSync(path.join(run, 'children'), `${child.pid}\n`);
     child.on('error', (error) => quit(`${name} didn't start: ${error.message}`));
     child.on('exit', () => quit(`${name} stopped:\n${read(path.join(run, `${name}.log`)).slice(-1500)}`));
   };
@@ -138,7 +148,7 @@ async function serve(home) {
     const file = pathname.startsWith('/project/') ? fileIn(project, pathname.slice(9)) : fileIn(page, pathname === '/' ? 'index.html' : pathname);
     if (!file) return response.writeHead(404).end();
     response.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-    fs.createReadStream(file).on('error', () => response.destroy()).pipe(response);
+    pipeline(fs.createReadStream(file), response, () => {});
   });
   await new Promise((done) => server.listen(PAGE_PORT, '127.0.0.1', done));
   open('mcp', path.join(home, 'mcp/awsm-renderer-scene-mcp'), ['--port', String(MCP_PORT)]);
