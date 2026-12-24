@@ -62,9 +62,8 @@ What it can't do:
   have it push what you want to keep.
 
 All of this was tried in every template on a bare Ubuntu 24.04 machine without a GPU. In a real cloud
-session, the setup, a build, a picture and a change in the scene editor were tried with one template.
-Exporting a scene, `task check` and making a model were not. Nor were live previews: those were only
-tried on a computer, with a local storage server in place of Cloudflare's.
+session, the setup, a build, a picture, a change in the scene editor and a live preview were tried, each
+with one template. Exporting a scene, `task check` and making a model were not.
 
 ## Live previews
 
@@ -87,7 +86,7 @@ put them on a domain where people sign in.
 5. Only for apps with threads, on a domain of yours: under *Rules*, add a *response header transform rule* for
    that address. It sets `Cross-Origin-Opener-Policy` to `same-origin` and `Cross-Origin-Embedder-Policy` to
    `require-corp`. They run without it too, but a second preview in the same tab can then hang until you
-   reload the page.
+   reload the page. To check the rule, run `curl -I` with the link of a preview: it lists both headers.
 
 **In the cloud environment,** at [claude.ai/code](https://claude.ai/code), edit it:
 
