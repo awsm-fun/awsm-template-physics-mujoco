@@ -40,7 +40,7 @@ Anyone who can use the environment can read what is in it, so keep secrets out.
 ## What a session there can do
 
 - **Build and check** the app with `task build` and `task check`. A project that began as one of the
-  templates in C needs `CC=clang CXX=clang++ task check`. It also downloads a file from
+  templates in C needs `CC=clang-19 CXX=clang++-19 task check`. It also downloads a file from
   awsm-renderer-kit on GitHub, which a session may only do once that repo is added to it.
 - **Take pictures of the app**, slowly. The `cloud-rendering` skill says how. Ordinary
   screenshots show a blank canvas there.

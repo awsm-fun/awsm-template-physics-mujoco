@@ -210,12 +210,14 @@ for part; do
   case "$part" in build | emscripten | webgpu | blender) ;; *) echo "No part is called $part: build, emscripten, webgpu, blender"; exit 0 ;; esac
 done
 
-# Two installs can't run at once, so everything from Ubuntu comes first. The last
-# two lines are what Blender links to, also when it never opens a window.
+# Two installs can't run at once, so everything from Ubuntu comes first. clang-19 is
+# for the native tests of the templates in C: they use C23, which Ubuntu's own clang
+# is too old for. The last two lines are what Blender links to, also when it never
+# opens a window.
 apt="apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
 $apt update -qq
 $apt install -y -qq --no-install-recommends ca-certificates \
-  clang libclang-rt-18-dev cmake curl git gcc libc6-dev ninja-build xz-utils \
+  clang clang-19 libclang-rt-19-dev cmake curl git gcc libc6-dev ninja-build xz-utils \
   mesa-vulkan-drivers libvulkan1 libvulkan-dev \
   libegl1 libgl1 libgomp1 libice6 libsm6 libx11-6 libxext6 libxfixes3 libxi6 \
   libxkbcommon0 libxrender1 libxxf86vm1 >/dev/null
