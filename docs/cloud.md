@@ -58,5 +58,6 @@ What it can't do:
 - **See what isn't in git,** or keep what it makes. Push what the session needs before it starts, and
   have it push what you want to keep.
 
-All of this was tried in every template on a bare Ubuntu 24.04 machine without a GPU, but not yet in
-a real cloud session.
+All of this was tried in every template on a bare Ubuntu 24.04 machine without a GPU. In a real cloud
+session, the setup, a build, a picture and a change in the scene editor were tried with one template.
+Exporting a scene, `task check` and making a model were not.
