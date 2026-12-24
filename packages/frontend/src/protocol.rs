@@ -300,7 +300,7 @@ impl Scene {
         }
     }
 
-    /// This scene's MJCF, relative to `media/mujoco/`.
+    /// This scene's MJCF, relative to `media/live/mujoco/`.
     pub fn model_xml(self) -> &'static str {
         match self {
             Self::Humanoid => "humanoid.xml",

@@ -4,7 +4,7 @@ silent: true
 
 vars:
   PORT: "9000"
-  # Dev media server (see `media-dev`): the repo's media/ served OUTSIDE Trunk
+  # Dev media server (see `media-dev`): the repo's media/live/ served OUTSIDE Trunk
   # so editor exports don't trigger a rebuild/reload storm.
   PORT_MEDIA: "9001"
   # The editors' MCP servers. scene.awsm.fun and audio.awsm.fun look for them on
@@ -96,6 +96,26 @@ tasks:
         fi
         echo "preflight OK — wasm clang: $CC"
 
+  setup:
+    desc: "Check the toolchain (with install hints), and turn on the check that keeps private details out of a push"
+    deps: [preflight]
+    cmds:
+      - |
+        missing=0
+        need() {
+          if command -v "$1" >/dev/null 2>&1; then printf '  ok       %s\n' "$1"
+          else printf '  MISSING  %-12s %s\n' "$1" "$2"; missing=1; fi
+        }
+        need cargo       "install Rust: https://rustup.rs"
+        need trunk       "brew install trunk   (or: cargo install trunk --locked)"
+        need http-server "cargo install http-server   (or: npm install -g http-server)"
+        need node        "brew install node   (22.15 or newer)"
+        if [ "$missing" -ne 0 ]; then
+          echo "Install the missing tools above, then run: task setup"
+          exit 1
+        fi
+      - git config core.hooksPath .githooks
+
   dev:
     desc: "App (trunk, :{{.PORT}}) + live-media server (:{{.PORT_MEDIA}}). Dev builds fetch media from :{{.PORT_MEDIA}} (baked-in MEDIA_BASE), so editor exports show on plain reload."
     deps: [app-dev, media-dev]
@@ -122,10 +142,10 @@ tasks:
 
   media-dev:
     internal: true
-    # The repo's media/ served directly by a separate http-server: Trunk does
+    # The repo's media/live/ served directly by a separate http-server: Trunk does
     # not watch media/, so an editor export writing 10+ files into
-    # media/bundle can't trigger a rebuild/reload storm (whose mid-write
-    # reloads also poisoned the HTTP cache with half-written assets). media/
+    # media/live/bundle can't trigger a rebuild/reload storm (whose mid-write
+    # reloads also poisoned the HTTP cache with half-written assets). media/live/
     # is laid out exactly like the deployed dist (bundle/ + mujoco/), so ONE
     # `?media=` base covers everything. `--cors` is enough under COEP (all
     # media access is `fetch`).
@@ -133,7 +153,7 @@ tasks:
       - sh: command -v http-server
         msg: "http-server not found. Install it with: cargo install http-server   (or: npm install -g http-server)"
     cmds:
-      - http-server media --cors -p {{.PORT_MEDIA}}
+      - http-server media/live --cors -p {{.PORT_MEDIA}}
 
   build:
     desc: "Production build into dist/ (threaded profile)"
@@ -154,10 +174,28 @@ tasks:
     cmds:
       - rm -rf ../../dist
       - trunk build --release --public-url "{{.PUBLIC_URL}}"
+      # Everything in dist/ is about to be public.
+      - test -f ../../dist/bundle/scene.toml
+      - node ../../tools/check-public.mjs --folder ../../dist
+
+  serve:
+    desc: "Release build, served at http://127.0.0.1:{{.PORT}} with the media it will be published with"
+    deps: [preflight]
+    dir: packages/frontend
+    env:
+      RUSTFLAGS: "{{.THREADED_RUSTFLAGS}}"
+      CARGO_UNSTABLE_BUILD_STD: "std,panic_abort"
+    cmds:
+      - trunk serve --release --port {{.PORT}}
 
   check:
-    desc: "Everything CI runs: formatting, and clippy with warnings as errors"
+    desc: "Everything CI runs: nothing private and no wrong names in what is tracked, formatting, and clippy with warnings as errors"
+    preconditions:
+      - sh: command -v node
+        msg: 'node not found (22.15 or newer). Install it with: brew install node'
     cmds:
+      - task: public:check
+      - task: claude:check
       - task: fmt-check
       - task: lint
 
@@ -169,6 +207,27 @@ tasks:
       CARGO_UNSTABLE_BUILD_STD: "std,panic_abort"
     cmds:
       - cargo clippy --workspace --target wasm32-unknown-unknown -- -D warnings
+
+  public:check:
+    desc: "Check that no tracked file holds a secret, a home folder path or anything else about this computer"
+    cmds:
+      - node --test tools/check-public.test.mjs
+      - node tools/check-public.mjs
+
+  claude:check:
+    desc: "Check that every agent, skill, command and path that CLAUDE.md and .claude/ name exists"
+    cmds:
+      - node tools/check-claude.mjs
+
+  art:doctor:
+    desc: "Say which of the 3D art tools work on this computer (docs/art-team.md)"
+    cmds:
+      - python3 tools/art/art.py doctor
+
+  art:smoke:
+    desc: "Try the 3D art tools on a small test subject, in a temporary folder (needs Blender)"
+    cmds:
+      - python3 tools/art/art.py smoke
 
   editors:
     desc: "Run the servers that connect Claude Code to the scene and audio editors (start this before Claude Code; Ctrl-C stops both)"

@@ -5,7 +5,7 @@
 dist = "../../dist"
 
 # Watch ONLY the frontend. media/ is deliberately NOT watched: an editor
-# export writes 10+ files into media/bundle and a watched media/ turned every
+# export writes 10+ files into media/live/bundle and a watched media/ turned every
 # export into a rebuild/reload storm (whose mid-write reloads also poisoned
 # the browser HTTP cache with half-written assets). In dev, live media comes
 # from the separate `media-dev` http-server instead (Taskfile) — open

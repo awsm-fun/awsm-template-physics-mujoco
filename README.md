@@ -87,7 +87,7 @@ After the startup handshake main is out of the loop: poses go MuJoCo worker
 
 ```sh
 task dev   # trunk serve on http://127.0.0.1:9000 (COOP/COEP enabled)
-           # + a side media server on :9001 for editor exports
+           # + a side media server (media/live/) on :9001 for editor exports
 ```
 
 Besides the usual Rust-wasm toolchain (`task`, `trunk`, nightly via
@@ -111,8 +111,8 @@ geom count disagrees with the sim, so one name picks both (`Scene` in
 
 | URL | Model | What it shows |
 |---|---|---|
-| `/` | `media/mujoco/humanoid.xml` | The DeepMind humanoid ragdoll — rigid bodies, and the subject of every debug overlay below. |
-| `/?scene=flag` | `media/mujoco/flag.xml` | A **deformable**: MuJoCo cloth (a *flex*) imported as an ordinary skinned mesh and deformed by the body pose channel. |
+| `/` | `media/live/mujoco/humanoid.xml` | The DeepMind humanoid ragdoll — rigid bodies, and the subject of every debug overlay below. |
+| `/?scene=flag` | `media/live/mujoco/flag.xml` | A **deformable**: MuJoCo cloth (a *flex*) imported as an ordinary skinned mesh and deformed by the body pose channel. |
 
 The flag is the one that proves the deformable path end to end. A flex's 171
 cloth vertices each ride their own body, and the sim publishes those body
@@ -273,14 +273,44 @@ two threads' callbacks interleave, with one frame of latency.
    texture flows and particles run, and the sim's poses override any clip on
    its geoms. Anti-aliasing is the template's (`ANTI_ALIASING` in
    `packages/frontend/src/render_thread.rs`), not the bundle's.
-2. Drop the pieces into `media/` — the model XML under `media/mujoco/`, the
-   bundle as `media/bundle/` (`scene.toml` + `assets/`). That layout is
+2. Drop the pieces into `media/live/` — the model XML under `media/live/mujoco/`, the
+   bundle as `media/live/bundle/` (`scene.toml` + `assets/`). That layout is
    exactly what gets served: the `copy-dir` links in
    `packages/frontend/index.html` put it in `dist/` same-origin (COEP blocks
-   cross-origin fetches), and `task dev`'s side media server serves `media/`
-   as-is.
+   cross-origin fetches), and `task dev`'s side media server serves
+   `media/live/` as-is.
 3. Add your scene to the `Scene` enum in `packages/frontend/src/protocol.rs`
    (model + bundle are chosen together, on purpose).
+
+## Media
+
+- `media/live/` is what the app loads. It is in git, so a fresh clone runs, and
+  what is on `main` can be published.
+- `media/original/` is what it was made from: Blender files, textures, renders,
+  backups. Git ignores it, except the editors' own projects in `scene/` and
+  `audio/`. Keep a backup of the rest yourself.
+
+Git keeps every version of every file for ever. When `media/live/` gets too big
+for that, stop tracking it and publish from a computer that has it:
+
+1. In `.gitignore`, replace the rules for `media/original/` with `/media`.
+2. Run `git rm -r --cached media`. The files stay on your disk.
+3. In `.github/workflows/`, remove `deploy.yml` and the `build` job of `ci.yml`:
+   GitHub no longer has the media. `task build` still makes a complete `dist/`,
+   to upload to any static host.
+
+## Working with Claude Code
+
+Run `task setup` once: it also turns on a check that keeps home folder paths and
+secrets out of what you push. Then start Claude Code in this folder.
+[`CLAUDE.md`](CLAUDE.md) tells it how this repo works, and `.claude/` has the
+specialists it can call on and the skills it follows, from making a 3D model
+([docs/art-team.md](docs/art-team.md)) to opening a pull request. What things
+should look like is in [`docs/look.md`](docs/look.md). `task editors` connects
+the scene and audio editors.
+
+These start as the same files in every AWSM template. Make them yours: start with
+the table in `CLAUDE.md` and with `docs/look.md`.
 
 ## Dependencies
 

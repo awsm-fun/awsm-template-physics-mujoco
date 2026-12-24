@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a push that would publish private details. `task setup` turns this on.
+exec node "$(git rev-parse --show-toplevel)/tools/check-public.mjs" --pre-push
