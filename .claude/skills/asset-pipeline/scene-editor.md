@@ -1,5 +1,7 @@
 # Working in the scene editor
 
+(In a Claude Code cloud session, the `cloud-rendering` skill says how to start it and call its tools.)
+
 The renderer's own guides are the reference. Read the first before you build a scene:
 [building scenes](https://github.com/awsm-fun/awsm-renderer/blob/main/docs/AGENT_GUIDE.md),
 [assets](https://github.com/awsm-fun/awsm-renderer/blob/main/docs/ASSET_WORKFLOWS.md),

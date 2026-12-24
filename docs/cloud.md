@@ -34,7 +34,8 @@ again in the session: `bash tools/cloud/setup.sh webgpu`. That repairs only this
 next ones, change anything in the environment's copy of the script, such as a comment, and save it:
 then the whole setup runs again.
 
-The environment has its own copy of the file. After this repo's file changes, load it there again.
+The environment has its own copy of the file, and nothing warns you when it gets old. After this
+repo's file changes, load it there again.
 Anyone who can use the environment can read what is in it, so keep secrets out.
 
 ## What a session there can do
@@ -44,13 +45,16 @@ Anyone who can use the environment can read what is in it, so keep secrets out.
   awsm-renderer-kit on GitHub, which a session may only do once that repo is added to it.
 - **Take pictures of the app**, slowly. The `cloud-rendering` skill says how. Ordinary
   screenshots show a blank canvas there.
-- **Make and check 3D models.** Blender renders on the processor.
+- **Change the scene.** The scene editor runs there, at the version this project uses. Claude
+  controls it with commands, because nobody can see its window. The same skill says how.
+- **Make and check 3D models.** Blender renders on the processor, and the scene editor shows the
+  model as the app will.
 
 What it can't do:
 
 - **Judge speed, smoothness or sound.** That needs a computer with a GPU.
-- **Reach the scene and audio editors, or your Blender window.** Do the modelling and the checks in
-  the cloud, leave `runtime` pending, bring the run folder home, and let `/art-team verify` finish it.
+- **Reach what is open on your computer:** your scene editor, audio editor or Blender window. The
+  audio editor has not been tried there.
 - **See what isn't in git,** or keep what it makes. Push what the session needs before it starts, and
   have it push what you want to keep.
 
