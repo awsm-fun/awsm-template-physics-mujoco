@@ -41,6 +41,7 @@ The main session does the work, asks the questions and owns the result. It can c
 | `sound-design` | Before making or judging anything people hear |
 | `browser-testing` | Checking anything in a browser |
 | `cloud-rendering` | The same, and the scene editor, in a cloud session, which has no GPU. Nowhere else |
+| `live-preview` | Giving a person a link to try the app, only if `PREVIEW_URL` is set |
 | `pull-request` | From a finished branch to a merged pull request |
 | `autonomous-run` | Working for a long time with nobody watching |
 
