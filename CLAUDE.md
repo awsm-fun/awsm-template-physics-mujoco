@@ -40,6 +40,7 @@ The main session does the work, asks the questions and owns the result. It can c
 | `asset-pipeline` | Using the scene and audio editors, saving, exporting |
 | `sound-design` | Before making or judging anything people hear |
 | `browser-testing` | Checking anything in a browser |
+| `cloud-rendering` | The same in a cloud session, which has no GPU. Nowhere else |
 | `pull-request` | From a finished branch to a merged pull request |
 | `autonomous-run` | Working for a long time with nobody watching |
 
