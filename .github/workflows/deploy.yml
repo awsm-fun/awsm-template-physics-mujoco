@@ -40,7 +40,9 @@ jobs:
       - name: Install Trunk
         uses: jetli/trunk-action@v0.5.0
         with:
-          version: latest
+          # Not `latest`: the action sometimes takes that for 0.19.1, whose
+          # wasm-opt can't read this wasm.
+          version: v0.22.3
 
       # For the checks in tools/ (they read zstd files, which node 22.15 brought).
       - name: Install Node
