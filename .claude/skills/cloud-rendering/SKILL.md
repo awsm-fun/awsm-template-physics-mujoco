@@ -71,8 +71,8 @@ node tools/cloud/editor.mjs stop                        # it keeps the processor
   `start`, and load the last save.
 - **`load_player_bundle` fails after two minutes,** which a big scene can need. Look at the export in
   the app instead.
-- **`set_active_camera` is saved with the project,** although the tool calls it temporary. Before you
-  save or export, set back the `active_camera` that `project.toml` had, or none.
+- **`set_active_camera` changes only what you see.** To save the choice in the project too, add
+  `"save_with_project": true`.
 - **The machine is thrown away.** Save into the repo, commit and push.
 
 ## What it can't tell you
