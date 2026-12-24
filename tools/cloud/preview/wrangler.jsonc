@@ -1,7 +1,0 @@
-{
-  // The Worker behind tools/cloud/preview.mjs. docs/cloud.md says how to put it online.
-  "name": "previews",
-  "main": "worker.mjs",
-  "compatibility_date": "2026-11-20",
-  "r2_buckets": [{ "binding": "PREVIEWS", "bucket_name": "previews" }]
-}
