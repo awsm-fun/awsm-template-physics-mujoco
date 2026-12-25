@@ -58,14 +58,14 @@ setup_emscripten() {
   trap "rm -rf '$temp'" EXIT
 
   # Exactly the version in renderer/Cargo.lock: `task claude:check` says when it differs.
-  local wasm_bindgen=0.2.130
+  local wasm_bindgen=0.2.131
   get "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$wasm_bindgen/wasm-bindgen-$wasm_bindgen-x86_64-unknown-linux-musl.tar.gz" \
-    9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f "$temp/bindgen.tar.gz"
+    98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862 "$temp/bindgen.tar.gz"
   tar -xzf "$temp/bindgen.tar.gz" -C "$bin" --strip-components=1 --wildcards '*/wasm-bindgen'
 
   # wasm-opt.
-  get https://github.com/WebAssembly/binaryen/releases/download/version_123/binaryen-version_123-x86_64-linux.tar.gz \
-    e959f2170af4c20c552e9de3a0253704d6a9d2766e8fdb88e4d6ac4bae9388fe "$temp/binaryen.tar.gz"
+  get https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz \
+    1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd "$temp/binaryen.tar.gz"
   rm -rf /opt/binaryen
   mkdir -p /opt/binaryen
   tar -xzf "$temp/binaryen.tar.gz" -C /opt/binaryen --strip-components=1

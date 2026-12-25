@@ -18,7 +18,7 @@ jobs:
     name: test-ci
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Nightly + rust-src: this template is a *threaded* wasm build that
       # recompiles std with atomics via `-Z build-std` (see rust-toolchain.toml /
@@ -33,12 +33,12 @@ jobs:
 
       # For the checks in tools/ (they read zstd files, which node 22.15 brought).
       - name: Install Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
       - name: Install Task
-        uses: arduino/setup-task@v2
+        uses: arduino/setup-task@v3
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -59,7 +59,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Nightly + rust-src: threaded wasm build recompiles std with atomics via
       # `-Z build-std` (see rust-toolchain.toml / Taskfile.yml).
@@ -70,7 +70,7 @@ jobs:
           components: rust-src
 
       - name: Install Trunk
-        uses: jetli/trunk-action@v0.5.0
+        uses: jetli/trunk-action@v0.5.1
         with:
           # Not `latest`: the action sometimes takes that for 0.19.1, whose
           # wasm-opt can't read this wasm.
@@ -78,12 +78,12 @@ jobs:
 
       # For the checks in tools/ (they read zstd files, which node 22.15 brought).
       - name: Install Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
       - name: Install Task
-        uses: arduino/setup-task@v2
+        uses: arduino/setup-task@v3
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
