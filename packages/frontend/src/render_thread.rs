@@ -65,7 +65,7 @@ const CAMERA_FAR: f32 = 400.0;
 /// one release to the next, so after a deployed upgrade a browser could
 /// otherwise pair a cached old transcoder with the new worker script. Bump it
 /// together with the awsm-renderer version in Cargo.toml.
-const BASIS_VERSION: &str = "0.56.0";
+const BASIS_VERSION: &str = "0.57.0";
 
 /// The renderer, shared by the frame loop and the message handler. `None`
 /// while an anti-aliasing change or a switch of Advanced graphics owns it
