@@ -21,8 +21,9 @@
 //!    pointer events update it, and once per main-thread frame in which it
 //!    changed, its state goes to the render worker (see [`CameraMsg`]).
 //!
-//! Settings (bottom right: the render resolution and the anti-aliasing) and
-//! the Stats panel are awsm-renderer-kit's panels: `SettingsPanel` and
+//! Settings (bottom right: the render resolution and the anti-aliasing),
+//! Advanced graphics (opened from there) and the Stats panel are
+//! awsm-renderer-kit's panels: `SettingsPanel`, `GraphicsPanel` and
 //! `StatsPanel` here, the kit's messages to and from the render worker (see
 //! [`WorkerLink`] and `crate::stats`).
 
@@ -38,10 +39,13 @@ use web_sys::{HtmlCanvasElement, HtmlElement, MessageEvent, Worker, WorkerOption
 
 use awsm_renderer_settings::fullscreen::{self, FullscreenHooks};
 use awsm_renderer_settings::{
-    probe_gpu, AaDefaults, AaMode, AutoTuneHooks, SettingsConfig, SettingsHooks, SettingsOptions,
-    SettingsPanel, SettingsStore, SettingsToWorker, SettingsUi, TuneSummary,
+    probe_gpu, AaMode, AutoTuneHooks, Drawing, GraphicsHooks, GraphicsPanel, SettingsConfig,
+    SettingsHooks, SettingsOptions, SettingsPanel, SettingsStore, SettingsToWorker, SettingsUi,
+    TuneSummary,
 };
-use awsm_renderer_stats::{StatsCollector, StatsHooks, StatsPanel, StatsToPage, StatsToWorker};
+use awsm_renderer_stats::{
+    StatRow, StatsCollector, StatsHooks, StatsPanel, StatsToPage, StatsToWorker, GPU,
+};
 
 use crate::about::{About, Tab};
 use crate::bootstrap::spawn_shared_worker_transfer;
@@ -81,18 +85,24 @@ pub fn start() -> Result<(), JsValue> {
     Ok(())
 }
 
-/// This app's Settings: every anti-aliasing mode, TAA by default on a
-/// desktop, MSAA 4× on a touch device (the fixed mode this template had
-/// before the menu), Off on a software GPU, and the shared resolution policy
+/// Whether the renderer draws forward, until somebody says otherwise in
+/// Advanced graphics (in the Settings). Forward is good at few lights and
+/// little that covers each other, but has no temporal anti-aliasing and no
+/// reflections of the scene. Measure both there when your scene has grown.
+const DRAW_FORWARD: bool = true;
+
+/// The app's name, for the report of Advanced graphics.
+const TITLE: &str = "MuJoCo";
+
+/// This app's Settings: Off, SMAA and MSAA 4× (the default), and by the
+/// visibility buffer also TAA, the default there on a desktop. A software GPU
+/// starts with Off. The resolution policy is the shared one
 /// (awsm-renderer-settings).
-fn settings_config() -> SettingsConfig {
-    SettingsConfig {
-        defaults: AaDefaults {
-            coarse: AaMode::Msaa,
-            ..AaDefaults::default()
-        },
-        ..SettingsConfig::default()
-    }
+fn settings_config(drawing: Drawing) -> SettingsConfig {
+    let mut config = drawing.settings(SettingsConfig::default());
+    // After `settings`, which has defaults of its own for drawing forward.
+    config.defaults.coarse = AaMode::Msaa;
+    config
 }
 
 /// The Settings modal's words and look: this template's close button and
@@ -116,8 +126,8 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     // it too, since no pointer handler here cancels the press.
     let _ = window.focus();
     // `?reset` forgets the stored settings (the resolution, the
-    // anti-aliasing, the Stats panel and its groups), so the page boots with
-    // the defaults. Before anything reads one.
+    // anti-aliasing, Advanced graphics, the Stats panel and its groups), so
+    // the page boots with the defaults. Before anything reads one.
     let store = SettingsStore::new(STORAGE_PREFIX);
     if store.reset_if_asked() {
         loading_log("?reset — stored settings cleared, booting with defaults");
@@ -126,6 +136,30 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     // the MuJoCo worker's profiling switch, which follows the sim group.
     let link = Rc::new(WorkerLink::default());
     let sim_profile = Rc::new(SimProfile::default());
+
+    // Advanced graphics (awsm-renderer-settings), opened from the Settings: how
+    // the renderer draws, a switch per effect, and what each costs. What the
+    // Settings, the auto-tuner and the Stats panel send to the render worker
+    // goes through it, so that it can keep them quiet while it measures.
+    let graphics = GraphicsPanel::new(
+        &body,
+        store.clone(),
+        TITLE,
+        Drawing::of_page(&store, DRAW_FORWARD),
+        GraphicsHooks {
+            post: Box::new(clone!(link, sim_profile => move |message| {
+                // The sim's profiling follows what the Stats show, and is off, too,
+                // while costs are measured.
+                if let Some(Ok(StatsToWorker::StatsView { shown, open })) =
+                    StatsToWorker::from_js(message)
+                {
+                    sim_profile.set(shown && open.iter().any(|id| id == app_stats::SIM));
+                }
+                link.post(message);
+            })),
+            freeze: None,
+        },
+    );
 
     // The Stats chip + panel (awsm-renderer-stats), fed by the render worker
     // (the sim's numbers reach it through main). Its `what do these mean?`
@@ -145,16 +179,17 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
         &stats_panel,
         Some(&stats_button),
         StatsHooks {
-            post: Box::new(clone!(link, sim_profile => move |message| {
-                if let StatsToWorker::StatsView { shown, open } = message {
-                    sim_profile.set(*shown && open.iter().any(|id| id == app_stats::SIM));
-                }
-                link.post_stats(message);
-            })),
+            post: Box::new(
+                clone!(graphics => move |message: &StatsToWorker| graphics.post(message)),
+            ),
             on_help: Some(Box::new(clone!(about => move || about.open(Tab::Stats)))),
             page_part: app_stats::PAGE_PART.to_string(),
             app_sections: None,
-            section_rows: None,
+            // What is being drawn, under the GPU's passes.
+            section_rows: Some(Box::new(clone!(graphics => move |id, _| {
+                let rows = if id == GPU { graphics.rows() } else { Vec::new() };
+                rows.into_iter().map(|(label, value)| StatRow::new(label, value)).collect()
+            }))),
             shown: None,
         },
     );
@@ -190,7 +225,7 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
         &settings_root,
         &canvas,
         store,
-        &SettingsOptions::new(&settings_config(), Some(gpu)),
+        &SettingsOptions::new(&settings_config(graphics.drawing()), Some(gpu)),
         settings_ui(),
         loading_log,
     );
@@ -213,6 +248,12 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     set(&payload, "app_base", &JsValue::from_str(&app_base));
     // The renderer is built with the chosen mode.
     set(&payload, "aa", &JsValue::from_str(settings.aa().id()));
+    // How it draws can't be changed once it runs, so that is in there, too.
+    set(
+        &payload,
+        "drawing",
+        &JsValue::from_str(graphics.drawing().query()),
+    );
     // Debug overlays are opt-in via the page URL, and only the main thread can
     // read it — the render worker's own base is a `blob:`.
     let search = window.location().search().unwrap_or_default();
@@ -248,15 +289,16 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     let mujoco_ref: Rc<RefCell<Option<Worker>>> = Rc::new(RefCell::new(None));
 
     let on_render_msg = Closure::<dyn FnMut(MessageEvent)>::new(clone!(
-        status, model_msg, scene_ready, render_ref, mujoco_ref, stats, settings, link => move |e: MessageEvent| {
+        status, model_msg, scene_ready, render_ref, mujoco_ref, stats, settings, graphics, link => move |e: MessageEvent| {
             let data = e.data();
-            // The kit's messages first: the compile overlay, the Stats report
-            // (which also feeds the resolution auto-tuner).
-            if settings.handle_js(&data) {
+            // The kit's messages first: the compile overlay, Advanced
+            // graphics' answers, the Stats report (which also feeds the
+            // resolution auto-tuner).
+            if settings.handle_js(&data) || graphics.handle_js(&data) {
                 return;
             }
             if stats.handle_js(&data) {
-                feed_tuner(&settings, &stats);
+                feed_tuner(&settings, &stats, &graphics);
                 return;
             }
             match serde_wasm_bindgen::from_value::<RenderMsg>(data) {
@@ -280,6 +322,7 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
                     // resolution auto-tuner's warm-up starts.
                     settings.ready();
                     settings.tune_ready();
+                    graphics.ready();
                     status.set("running — drag orbits, wheel zooms".into());
                 }
                 Ok(RenderMsg::Error { message }) => {
@@ -300,6 +343,7 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     )?;
     on_render_msg.forget();
     *render_ref.borrow_mut() = Some(render.clone());
+    graphics.started(&settings);
 
     // ── MuJoCo worker (plain JS module worker — its own wasm module) ────────
     loading_log("spawning MuJoCo worker…");
@@ -377,18 +421,19 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     *mujoco_ref.borrow_mut() = Some(mujoco);
 
     // Layout changes and the Settings modal → `resize` / `anti-alias`; the
-    // auto-tuner (below) → `resize` / `taa-scale`.
+    // auto-tuner (below) → `resize` / `taa-scale`; Advanced graphics →
+    // `graphics` / `measure`.
     settings.start(
         &canvas,
         SettingsHooks {
-            on_resize: Box::new(clone!(link => move |width, height| {
-                link.post_settings(SettingsToWorker::Resize { width, height });
+            on_resize: Box::new(clone!(graphics => move |width, height| {
+                graphics.post(&SettingsToWorker::Resize { width, height });
             })),
-            on_anti_alias: Box::new(clone!(link => move |mode| {
-                link.post_settings(SettingsToWorker::AntiAlias { mode });
+            on_anti_alias: Box::new(clone!(graphics => move |mode| {
+                graphics.post(&SettingsToWorker::AntiAlias { mode });
             })),
             open_button: Some(settings_button),
-            extra_rows: Vec::new(),
+            extra_rows: vec![graphics.settings_row()],
         },
     );
     // The kit's resolution auto-tuner: from the stats reports (`feed_tuner`)
@@ -400,9 +445,9 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     // levers or frames are missed at a resolution the user chose;
     // `settings.set_tune_banner(None)` after this call silences it.
     settings.auto_tune(AutoTuneHooks {
-        post_taa_scale: Box::new(clone!(link => move |scale| {
-            link.post_settings(SettingsToWorker::TaaScale { scale });
-        })),
+        post_taa_scale: Box::new(move |scale| {
+            graphics.post(&SettingsToWorker::TaaScale { scale });
+        }),
         log: Some(Box::new(|line: &str| tracing::info!("[tune] {line}"))),
         on_advice: None,
         on_struggling: None,
@@ -413,42 +458,25 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
     Ok(())
 }
 
-/// The kit's messages from the panels to the render worker. The worker
-/// listens only once its scene is loaded (`SceneReady`); until then the
-/// latest of each kind waits here (the panel's last `stats-view`, the latest
-/// canvas size, a Settings change, the auto-tuner's TAA scale), and the
-/// page's once-a-second samples are dropped.
+/// The kit's messages from the panels to the render worker, by way of Advanced
+/// graphics. The worker listens only once its scene is loaded (`SceneReady`);
+/// until then they wait here (which Stats groups are open, the canvas size, a
+/// Settings change), and the page's once-a-second samples are dropped.
 #[derive(Default)]
 struct WorkerLink {
     worker: RefCell<Option<Worker>>,
-    view: RefCell<Option<StatsToWorker>>,
-    size: Cell<Option<(u32, u32)>>,
-    aa: Cell<Option<AaMode>>,
-    taa_scale: Cell<Option<f32>>,
+    waiting: RefCell<Vec<JsValue>>,
 }
 
 impl WorkerLink {
-    fn post_settings(&self, message: SettingsToWorker) {
+    fn post(&self, message: &JsValue) {
         if let Some(worker) = self.worker.borrow().as_ref() {
-            post_kit(worker, message.to_js());
-            return;
-        }
-        match message {
-            SettingsToWorker::Resize { width, height } => self.size.set(Some((width, height))),
-            // A new mode brings its own TAA scale.
-            SettingsToWorker::AntiAlias { mode } => {
-                self.aa.set(Some(mode));
-                self.taa_scale.set(None);
-            }
-            SettingsToWorker::TaaScale { scale } => self.taa_scale.set(Some(scale)),
-        }
-    }
-
-    fn post_stats(&self, message: &StatsToWorker) {
-        if let Some(worker) = self.worker.borrow().as_ref() {
-            post_kit(worker, message.to_js());
-        } else if matches!(message, StatsToWorker::StatsView { .. }) {
-            *self.view.borrow_mut() = Some(message.clone());
+            let _ = worker.post_message(message);
+        } else if !matches!(
+            StatsToWorker::from_js(message),
+            Some(Ok(StatsToWorker::StatsPage { .. }))
+        ) {
+            self.waiting.borrow_mut().push(message.clone());
         }
     }
 
@@ -461,20 +489,10 @@ impl WorkerLink {
 
     /// The render worker listens from now on: send what waited.
     fn listening(&self, worker: Worker) {
+        for message in self.waiting.take() {
+            let _ = worker.post_message(&message);
+        }
         *self.worker.borrow_mut() = Some(worker);
-        let view = self.view.borrow_mut().take();
-        if let Some(view) = view {
-            self.post_stats(&view);
-        }
-        if let Some((width, height)) = self.size.take() {
-            self.post_settings(SettingsToWorker::Resize { width, height });
-        }
-        if let Some(mode) = self.aa.take() {
-            self.post_settings(SettingsToWorker::AntiAlias { mode });
-        }
-        if let Some(scale) = self.taa_scale.take() {
-            self.post_settings(SettingsToWorker::TaaScale { scale });
-        }
     }
 }
 
@@ -482,8 +500,13 @@ impl WorkerLink {
 /// (reports still showing a `status` have no figures yet). `may_raise` is
 /// always true: this page has no rounds or menus to wait for (0.1.8's
 /// behaviour; `tune_in(summary, None, None)` would wait for 3 s without input).
-fn feed_tuner(settings: &SettingsPanel, stats: &StatsPanel) {
+fn feed_tuner(settings: &SettingsPanel, stats: &StatsPanel, graphics: &GraphicsPanel) {
     if let Some(report) = stats.last_report().filter(|r| r.status.is_none()) {
+        let gpu = Some(report.gpu.headline.as_str());
+        graphics.stats(gpu, report.summary.fps);
+        if graphics.is_measuring() {
+            return; // another picture than the one to tune
+        }
         let s = report.summary;
         settings.tune(
             TuneSummary {
@@ -493,15 +516,6 @@ fn feed_tuner(settings: &SettingsPanel, stats: &StatsPanel) {
             },
             true,
         );
-    }
-}
-
-fn post_kit(worker: &Worker, message: Result<JsValue, String>) {
-    match message {
-        Ok(value) => {
-            let _ = worker.post_message(&value);
-        }
-        Err(err) => tracing::error!("kit message: {err}"),
     }
 }
 

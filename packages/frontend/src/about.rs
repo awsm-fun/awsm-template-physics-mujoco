@@ -229,7 +229,7 @@ fn about_tab() -> Vec<Dom> {
             ))
             .child(key_row(
                 vec![html!("span", { .text("Stats, Settings") })],
-                "what each thread is doing; the render resolution and anti-aliasing",
+                "what each thread is doing; the render resolution, anti-aliasing, and what each effect costs",
             ))
         }),
         h3("How it works"),
@@ -335,7 +335,8 @@ fn stats_tab() -> Vec<Dom> {
                 "missed frames",
                 vec![text(
                     "Refreshes that went by without a new frame. A steady count is visible \
-                 stutter: lower the resolution or the anti-aliasing in Settings.",
+                 stutter: lower the resolution or the anti-aliasing in Settings, or see \
+                 what each effect costs in its Advanced graphics.",
                 )],
             ),
         ]),

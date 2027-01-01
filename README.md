@@ -63,9 +63,9 @@ flowchart LR
     MAIN -- "spawns, transfers the OffscreenCanvas" --> RENDER
     MAIN -- "spawns, init: module URLs + model XML" --> SIM
     SIM -. "progress, model description (once)" .-> MAIN
-    RENDER -. "RenderMsg: Progress, SceneReady, Ready, Error" .-> MAIN
+    RENDER -. "RenderMsg: Progress, SceneReady, Ready, Error · kit: aa-compile-*, graphics-options, graphics-done, measured, stats (~1/s)" .-> MAIN
     MAIN -. "start + pose block" .-> SIM
-    MAIN -. "mujoco-model + pose block, then ResizeMsg / CameraMsg (once per main frame)" .-> RENDER
+    MAIN -. "mujoco-model + pose block, sim-stats, CameraMsg (once per main frame) · kit: resize, anti-alias, taa-scale, graphics, measure, stats-view, stats-page (1/s)" .-> RENDER
     RENDER == "frame time + tick, at the start of every frame" ==> SAB
     SAB == "tick wakes the sim" ==> SIM
     SIM == "one stamped pose slot per wake" ==> SAB
@@ -155,11 +155,14 @@ run in parallel, so each must fit the budget on its own; they do not add up,
 except when the CPU waits on the GPU, which shows as missed frames. Late frames
 that keep happening turn the sim group red. The panel is off by default and
 remembers its state.
+
 **Settings** (bottom right) holds the render resolution and the
-anti-aliasing: Off, SMAA, MSAA 4×, TAA, or TAA upscaling from 67%, 58% or 50%
-of the resolution (Quality, Balanced, Performance). TAA is the default on a
-desktop; a touch device starts with MSAA 4× (and a lower resolution), a
-software GPU with anti-aliasing off (and 50% resolution). From there the
+anti-aliasing: Off, SMAA or MSAA 4×. By the visibility buffer (see
+[Advanced graphics](#advanced-graphics)) also TAA, or TAA upscaling from 67%,
+58% or 50% of the resolution (Quality, Balanced, Performance). On a desktop the
+default is MSAA 4×, or TAA by the visibility buffer; a touch device starts with
+MSAA 4× (and a lower resolution), a software GPU with anti-aliasing off (and
+50% resolution). From there the
 kit's auto-tuner follows the Stats reports to hold 60 fps with headroom:
 it lowers the resolution (under TAA, TAA's internal render scale first: the
 kit's `taa-scale` message) and raises it, above native on a ~1x desktop
@@ -170,24 +173,53 @@ frames, ignores the first seconds of warm-up, and remembers where it
 settled per display for the next visit. If it runs out of levers, or
 frames are missed at a resolution you chose, a small banner (the kit's,
 styled in `index.html`) says so after a few seconds without input.
-`?aa=<mode>` (`off`, `smaa`, `msaa`,
+`?aa=<mode>` (`off`, `smaa`, `msaa`, and with `?visibility` also
 `taa`, `taa-quality`, `taa-balanced`, `taa-performance`) picks one for a
 single visit without storing it, and `?reset` forgets every stored setting.
+
 **About** (bottom
 centre) says what the demo is and, on its Stats tab, what every number in the
 panel means (the panel's `what do these mean?` opens it there).
 
 Settings and Stats come from
 [awsm-renderer-kit](https://github.com/awsm-fun/awsm-renderer-kit), shared by
-every awsm-renderer template: its `SettingsPanel` and `StatsPanel` on the
-main thread (with the resolution auto-tuner), and its stats collector,
-anti-aliasing switch and TAA-scale setter in the render worker. What is
+every awsm-renderer template: its `SettingsPanel`, `GraphicsPanel` and
+`StatsPanel` on the main thread (with the resolution auto-tuner), and its stats
+collector, anti-aliasing switch, TAA-scale setter and the switches of Advanced
+graphics in the render worker. What is
 this app's own is in `packages/frontend/src/stats.rs` (the frame phases
 and the sim group) and `packages/frontend/src/main_thread.rs`
 (where the panels mount, and the words); the About modal is
 `packages/frontend/src/about.rs`.
 
-Other tasks: `task build` (production build into `dist/`), `task check` (everything
+### Advanced graphics
+
+A button in the Settings opens it. It stands on the left, across from the
+Stats, so that you see what a switch does.
+
+- **Forward rendering.** The renderer can draw in two ways: forward (the
+  default here) or by a visibility buffer. It can't change that while it runs,
+  so the switch loads the page again. Forward is good at few lights and little
+  that covers each other. It has no TAA (MSAA is the default there), no
+  reflections of the scene and no contact shadows. *Depth first* is for forward
+  only. `?forward`, `?visibility` and `?prepass` try one for a single visit,
+  and `DRAW_FORWARD` in `main_thread.rs` is what everybody starts with.
+- **A switch per effect.** The scene says what is on. Only what somebody
+  changed is stored, so a new scene brings its own picture along. A switch the
+  scene has no use for, or that the forward path can't do, isn't shown.
+- **Measure what each costs.** Flips every switch three times and times the
+  GPU before and after, in up to a minute. The report can be copied. Costs
+  differ a lot between computers, so measure on a slow one too, in a release
+  build (`task serve`).
+
+On an Apple computer, the humanoid takes 1.4 ms of GPU time forward with MSAA 4×
+at 1600 × 900, of which its shadows are 0.9 ms. By the visibility buffer it is
+3.0 ms, with TAA instead of MSAA. That is next to nothing to draw: measure
+again with your own scene.
+
+### Other tasks
+
+`task build` (production build into `dist/`), `task check` (everything
 CI runs: formatting, clippy with warnings as errors), `task fmt`, `task clean`,
 and `task editors` (the servers that connect Claude Code to
 [scene.awsm.fun](https://scene.awsm.fun) and [audio.awsm.fun](https://audio.awsm.fun)).
@@ -271,8 +303,9 @@ two threads' callbacks interleave, with one frame of latency.
    [scene editor](https://scene.awsm.fun), light and dress the scene, and
    export a player bundle. The rest of the scene plays as authored: clips,
    texture flows and particles run, and the sim's poses override any clip on
-   its geoms. Anti-aliasing is the template's (`ANTI_ALIASING` in
-   `packages/frontend/src/render_thread.rs`), not the bundle's.
+   its geoms. Anti-aliasing is what the Settings say (its defaults are in
+   `settings_config` in `packages/frontend/src/main_thread.rs`), not the
+   bundle's.
 2. Drop the pieces into `media/live/` — the model XML under `media/live/mujoco/`, the
    bundle as `media/live/bundle/` (`scene.toml` + `assets/`). That layout is
    exactly what gets served: the `copy-dir` links in
