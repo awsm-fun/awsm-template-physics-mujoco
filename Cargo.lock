@@ -246,8 +246,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-kit-web"
-version = "0.1.23"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.23#bb1dc0b19423e9e01bd33521784338b9e76f8301"
+version = "0.1.24"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.24#676810bec179f95784d77ea450a7ab523c93c961"
 dependencies = [
  "js-sys",
  "serde",
@@ -350,8 +350,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-settings"
-version = "0.1.23"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.23#bb1dc0b19423e9e01bd33521784338b9e76f8301"
+version = "0.1.24"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.24#676810bec179f95784d77ea450a7ab523c93c961"
 dependencies = [
  "awsm-renderer",
  "awsm-renderer-kit-web",
@@ -366,8 +366,8 @@ dependencies = [
 
 [[package]]
 name = "awsm-renderer-stats"
-version = "0.1.23"
-source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.23#bb1dc0b19423e9e01bd33521784338b9e76f8301"
+version = "0.1.24"
+source = "git+https://github.com/awsm-fun/awsm-renderer-kit?tag=v0.1.24#676810bec179f95784d77ea450a7ab523c93c961"
 dependencies = [
  "awsm-renderer",
  "awsm-renderer-kit-web",

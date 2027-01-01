@@ -63,7 +63,7 @@ flowchart LR
     MAIN -- "spawns, transfers the OffscreenCanvas" --> RENDER
     MAIN -- "spawns, init: module URLs + model XML" --> SIM
     SIM -. "progress, model description (once)" .-> MAIN
-    RENDER -. "RenderMsg: Progress, SceneReady, Ready, Error · kit: aa-compile-*, graphics-options, graphics-done, measured, stats (~1/s)" .-> MAIN
+    RENDER -. "RenderMsg: Progress, SceneReady, Ready, GpuLost, Error · kit: aa-compile-*, graphics-options, graphics-done, measured, stats (~1/s)" .-> MAIN
     MAIN -. "start + pose block" .-> SIM
     MAIN -. "mujoco-model + pose block, sim-stats, CameraMsg (once per main frame) · kit: resize, anti-alias, taa-scale, graphics, measure, stats-view, stats-page (1/s)" .-> RENDER
     RENDER == "frame time + tick, at the start of every frame" ==> SAB
