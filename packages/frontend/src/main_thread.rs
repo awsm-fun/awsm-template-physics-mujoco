@@ -99,10 +99,9 @@ const TITLE: &str = "MuJoCo";
 /// starts with Off. The resolution policy is the shared one
 /// (awsm-renderer-settings).
 fn settings_config(drawing: Drawing) -> SettingsConfig {
-    let mut config = drawing.settings(SettingsConfig::default());
-    // After `settings`, which has defaults of its own for drawing forward.
+    let mut config = SettingsConfig::default();
     config.defaults.coarse = AaMode::Msaa;
-    config
+    drawing.settings(config)
 }
 
 /// The Settings modal's words and look: this template's close button and
@@ -324,6 +323,14 @@ async fn setup(canvas: HtmlCanvasElement, status: Mutable<String>) -> Result<(),
                     settings.tune_ready();
                     graphics.ready();
                     status.set("running — drag orbits, wheel zooms".into());
+                }
+                // Every later frame would be silently blank. Say so on the page.
+                Ok(RenderMsg::GpuLost { reason }) => {
+                    graphics.lost(); // what was switched there may be why
+                    let message =
+                        format!("the GPU was lost ({reason}): reload the page to start again");
+                    loading_log(&format!("ERROR: {message}"));
+                    status.set(format!("render error: {message}"));
                 }
                 Ok(RenderMsg::Error { message }) => {
                     loading_log(&format!("ERROR: {message}"));

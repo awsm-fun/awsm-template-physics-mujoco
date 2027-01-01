@@ -347,11 +347,9 @@ async fn run(
         .build()
         .await
         .map_err(|e| JsValue::from_str(&format!("build renderer: {e}")))?;
-    // The browser can take the GPU away for good (a driver reset, a crashed GPU
-    // process): every later frame is then silently blank. Say so on the page.
     renderer.gpu.on_device_lost(|reason| {
-        post_to_main(&RenderMsg::Error {
-            message: format!("the GPU was lost ({reason}): reload the page to start again"),
+        post_to_main(&RenderMsg::GpuLost {
+            reason: reason.to_string(),
         });
     });
     post_progress(&format!(
